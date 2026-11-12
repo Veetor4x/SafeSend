@@ -1,6 +1,28 @@
 {
   "network": "base-sepolia",
-  "ContactRegistry": "",
-  "SafeSend": "",
-  "PoisonGuardReactive": ""
+  "ContactRegistry": "0x42D0f96E8FC5e3252D5BEb1Dc475A8955816b6Fc",
+  "SafeSend": "0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E",
+  "PoisonGuardReactive": "0xB627ed34419055DF5Eba71930a4250CcF40ba818",
+  "TestUSD": "0x65E8044a1cf1735930A55f99dAB10ccF75df9f28",
+  "PoisonToken": "0xf408331A5f1c4D57565b2f262cfC546bF0EE6877",
+  "chains": {
+    "base-sepolia": {
+      "chainId": 84532,
+      "contracts": [
+        "ContactRegistry",
+        "SafeSend",
+        "TestUSD",
+        "PoisonToken"
+      ],
+      "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
+      "explorer": "https://sepolia.basescan.org"
+    },
+    "lasna": {
+      "chainId": 5318007,
+      "contracts": [
+        "PoisonGuardReactive"
+      ],
+      "explorer": "https://lasna.reactscan.net"
+    }
+  }
 }
