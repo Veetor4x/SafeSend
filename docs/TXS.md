@@ -68,3 +68,45 @@ Wiring checked on chain: `registry.reactive() == PoisonGuardReactive`, `PoisonGu
 ### Costs actually paid
 - Lasna: PoisonGuardReactive deploy 0.1549 lREACT (about 1.55M gas at 100 gwei), funded with 0.1 lREACT. Deployer has about 0.0019 lREACT left.
 - Base Sepolia: gas for the 4 deploys + setReactive about 0.00003 ETH, registry funded with 0.0002 ETH. Deployer has about 0.00018 ETH left.
+
+---
+
+## Full loop #1 (address poisoning -> reactive -> flag -> blocked send)
+
+Run with `contracts/scripts/poison.ts`. The deployer `0xd7a193Ae8a09b5BDc7E0888AFa51C20759bd9E68` is the victim; the friend is a freshly generated address (no key kept). Machine-readable record: [`docs/loop-1.json`](loop-1.json).
+
+| Role | Address |
+|---|---|
+| Friend (contact, label "Friend") | [0x2995587919C67aE234fb50eF41EE5406b964657d](https://sepolia.basescan.org/address/0x2995587919C67aE234fb50eF41EE5406b964657d) |
+| Lookalike (same first 4 and last 4 hex chars: `2995…657d`) | [0x29955C628BD8efae1D24f3e8C2ed16f338e4657D](https://sepolia.basescan.org/address/0x29955C628BD8efae1D24f3e8C2ed16f338e4657D) |
+
+### The loop
+
+| # | Step | Chain | Tx |
+|---|---|---|---|
+| 1 | Mint 5 tUSD to the victim (before any contact, so no paid react) | Base Sepolia | [0xe88b9514…a683](https://sepolia.basescan.org/tx/0xe88b9514aa361418fbff72be98467b28e55ddbde332d77a97a4f6bfe4137a683) |
+| 2 | Approve SafeSend for 5 tUSD | Base Sepolia | [0x4befd842…6a25](https://sepolia.basescan.org/tx/0x4befd84240935c84c42d3f327902f4f988e319009c32ab83431a042cde296a25) |
+| 3 | `addContact(friend, "Friend", avatar)` emits `ContactAdded` | Base Sepolia | [0x2220cc05…7517](https://sepolia.basescan.org/tx/0x2220cc05c78ba0973956dda4fec1f58fabf905f7bcf58b89796fb847035b7517) |
+| 4 | Reactive tx for `ContactAdded`: mirrors the contact, subscribes to the victim's Transfers (176,564 gas) | Lasna | [0xfbccebda…6f66](https://lasna.reactscan.net/tx/0xfbccebdaac2c017b75203f167fd8dfce85be6c9945fe6006b2bc98b8feb06f66) |
+| 5 | **Poison**: `PoisonToken.poison(lookalike -> victim, 1)` emits a forged `Transfer` (block 57966486) | Base Sepolia | [0x6591ae41…e5f8](https://sepolia.basescan.org/tx/0x6591ae413cb98dabedab9454b03df0b32de8a458cc3344f2affb69eae989e5f8) |
+| 6 | **Reactive tx** for the Transfer: lookalike detected, callback requested (124,508 gas) | Lasna | [0x7f4ac0f9…1a20](https://lasna.reactscan.net/tx/0x7f4ac0f99786e30efd52f26616589f2f3fc0f2e3f9304bf6fafac96857c91a20) |
+| 7 | **Callback**: `ContactRegistry.flagAddress(...)` via the callback proxy, emits `AddressFlagged` (reason 1 = LOOKALIKE, block 57966491) | Base Sepolia | [0xdd855a8f…6bae](https://sepolia.basescan.org/tx/0xdd855a8f9e770362c66c3723066818c53400739b0bcf0245d024cdf620e76bae) |
+| 8 | `SafeSend.send(tUSD, lookalike, 1)`: **reverts with `RecipientFlagged`** (eth_call simulation only, nothing broadcast) | Base Sepolia | not broadcast |
+| 9 | `SafeSend.send(tUSD, friend, 1 tUSD)`: **succeeds**, friend holds exactly 1 tUSD | Base Sepolia | [0xce5641ef…6bbc](https://sepolia.basescan.org/tx/0xce5641ef106e98d66f2379bf828e5f7bb00bf7c1ff1d7bffb76939f1017c6bbc) |
+
+Origin event -> reactive contract -> callback for the judges: steps **5 -> 6 -> 7**.
+
+### Latency (poison -> flag callback)
+- **Poison block 57966486 (timestamp 1794515166) -> callback block 57966491 (timestamp 1794515167): 5 Base blocks, 1 s by on-chain timestamps** (timestamps have 1 s resolution; 5 blocks at 200 ms is consistent with about 1 s).
+- Not captured: a wall-clock measurement from the send. The first script run stopped right after the poison tx because `eth_getLogs` lagged the `eth_call` node (the flag was already on chain), so the run was resumed from the poison tx hash (`RESUME_POISON_TX`). That is also why the poison tx was not re-sent.
+- Lasna block timestamps run about 1 s behind Base's (the Lasna reactive tx shows a timestamp 1 s before the poison block), so the middle hop cannot be timed below about 1-2 s; only the Base-to-Base total above is reliable.
+
+### Cost of the loop
+- Reactive contract: 0.1 -> 0.0503 lREACT (about 0.0497 for three reacts: the ContactAdded react, the poison react + callback, and one react for the final tUSD send, which is an outgoing transfer of a watched wallet and requests no callback, about 0.0118 lREACT).
+- ContactRegistry callback billing: 0.0002 -> 0.00019925 ETH (about 0.00000075 ETH per callback). No debt on either side.
+- Victim Base ETH: 0.00018012 -> 0.00017755 (about 0.0000026 ETH for 5 txs).
+- Left after the loop: **reactive contract 0.0503 lREACT** (room for roughly 3 more reacts), **deployer 0.0019 lREACT**, **deployer 0.0001776 ETH**, ContactRegistry 0.00019925 ETH.
+
+### Mocks used (labelled)
+- `PoisonToken` is a demo-only mock: it forges the `from` of a `Transfer` event, as real fake-token address poisoning does. `TestUSD` is a mock with an open `mint`.
+- The lookalike is built by copying the friend's first and last 4 hex chars (no vanity mining; it is the forged `from`, it never signs anything).

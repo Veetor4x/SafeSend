@@ -1,0 +1,13 @@
+{
+  "name": "safesend-contracts-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Off-chain helper scripts for SafeSend (poison demo, ABI export).",
+  "scripts": {
+    "export-abis": "node --experimental-strip-types scripts/export-abis.ts",
+    "poison": "node --experimental-strip-types scripts/poison.ts"
+  },
+  "dependencies": {
+    "viem": "2.21.54"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "victim": "0xd7a193Ae8a09b5BDc7E0888AFa51C20759bd9E68",
+  "registry": "0x42D0f96E8FC5e3252D5BEb1Dc475A8955816b6Fc",
+  "safeSend": "0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E",
+  "reactive": "0xB627ed34419055DF5Eba71930a4250CcF40ba818",
+  "friend": "0x2995587919C67aE234fb50eF41EE5406b964657d",
+  "lookalike": "0x29955C628BD8efae1D24f3e8C2ed16f338e4657D",
+  "matchN": 4,
+  "poison": {
+    "tx": "0x6591ae413cb98dabedab9454b03df0b32de8a458cc3344f2affb69eae989e5f8",
+    "blockNumber": 57966486,
+    "timestamp": 1794515166
+  },
+  "poisonReact": {
+    "tx": "0x7f4ac0f99786e30efd52f26616589f2f3fc0f2e3f9304bf6fafac96857c91a20",
+    "timestamp": 1794515165,
+    "secondsAfterPoison": -1
+  },
+  "flagCallback": {
+    "tx": "0xdd855a8f9e770362c66c3723066818c53400739b0bcf0245d024cdf620e76bae",
+    "blockNumber": 57966491,
+    "timestamp": 1794515167,
+    "reason": 1
+  },
+  "latency": {
+    "onChainSeconds": 1,
+    "wallSecondsFromSend": null,
+    "wallSecondsFromMined": null
+  },
+  "sendToLookalike": {
+    "simulatedOnly": true,
+    "reverted": true,
+    "error": "RecipientFlagged"
+  },
+  "sendToFriend": {
+    "tx": "0xce5641ef106e98d66f2379bf828e5f7bb00bf7c1ff1d7bffb76939f1017c6bbc",
+    "friendBalance": "1"
+  },
+  "balances": {
+    "reactiveLREACTBefore": "0.1",
+    "reactiveLREACTAfter": "0.050271",
+    "victimBaseEthBefore": "0.000180120097982352",
+    "victimBaseEthAfter": "0.000177553141980403",
+    "registryEthBefore": "0.0002",
+    "registryEthAfter": "0.0001992503126"
+  },
+  "links": {
+    "poison": "https://sepolia.basescan.org/tx/0x6591ae413cb98dabedab9454b03df0b32de8a458cc3344f2affb69eae989e5f8",
+    "poisonReact": "https://lasna.reactscan.net/tx/0x7f4ac0f99786e30efd52f26616589f2f3fc0f2e3f9304bf6fafac96857c91a20",
+    "flagCallback": "https://sepolia.basescan.org/tx/0xdd855a8f9e770362c66c3723066818c53400739b0bcf0245d024cdf620e76bae"
+  },
+  "runNotes": "Phase 1 (mint, approve, addContact, ContactAdded react, poison) was sent by the first script run, which then stopped because getLogs lagged the eth_call node; phase 2 resumed with RESUME_POISON_TX. Wall-clock latency was not captured; on-chain timestamps were.",
+  "mint": "0xe88b9514aa361418fbff72be98467b28e55ddbde332d77a97a4f6bfe4137a683",
+  "approve": "0x4befd84240935c84c42d3f327902f4f988e319009c32ab83431a042cde296a25",
+  "addContact": {
+    "tx": "0x2220cc05c78ba0973956dda4fec1f58fabf905f7bcf58b89796fb847035b7517"
+  },
+  "contactAddedReact": {
+    "tx": "0xfbccebdaac2c017b75203f167fd8dfce85be6c9945fe6006b2bc98b8feb06f66",
+    "gasUsed": 176564
+  },
+  "poisonReactGasUsed": 124508
+}

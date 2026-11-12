@@ -21,7 +21,7 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - [ ] Read Reactive Omni docs: Omni base contract, subscriptions, callback format
 - [x] `PoisonGuardReactive` on Lasna: lookalike (+ optional DUST rule, off by default), callback to flag (31 unit tests + e2e against the real registry, 100% line coverage)
 - [x] Deploy to Base Sepolia + Lasna, fund the callback contract (addresses and tx hashes in docs/TXS.md)
-- [ ] `scripts/poison.ts`: generate a lookalike address and send dust (demo)
+- [x] `scripts/poison.ts`: generate a lookalike address and run the full loop (full loop #1 recorded in docs/TXS.md)
 - [x] Export ABIs to `/shared/abi`, addresses to `/shared/addresses.json` (`contracts/scripts/export-abis.ts`)
 
 ## Both
@@ -67,3 +67,9 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - Problem: the first Lasna broadcast was rejected before sending ("insufficient funds ... tx cost 0.4027"). Forge padded the gas limit (about 2M) and priced at 200 gwei, and Lasna checks balance >= gas limit x max fee up front, although the real charge is gas used x 100 gwei. Nothing was spent. Fix: `--with-gas-price 100000000000 --gas-estimate-multiplier 110`.
 - Exported ABIs and addresses with `node --experimental-strip-types scripts/export-abis.ts` (env: REGISTRY_ADDR, SAFESEND_ADDR, REACTIVE_ADDR, TEST_USD_ADDR, POISON_TOKEN_ADDR). `shared/addresses.json` keeps the original flat keys and adds TestUSD, PoisonToken and a `chains` block.
 - Remaining runway: about 16 reactive txs worth of lREACT in the reactive contract (0.1 lREACT, about 0.0084-0.0124 each); about 0.00018 ETH on Base for the demo txs. Top up the reactive contract with a plain transfer when needed.
+
+### Step 6: full loop #1
+- `contracts/scripts/poison.ts` (viem, run with `node --experimental-strip-types`): guards, mint + approve BEFORE the first contact (victim not watched yet, so free), addContact, wait for the ContactAdded react, poison, wait for react + callback, simulate a send to the lookalike (reverts `RecipientFlagged`), send 1 tUSD to the friend. `DRY_RUN=1` sends nothing; `RESUME_POISON_TX` resumes after the poison tx. `docs/loop-1.json` holds the machine-readable result.
+- Problem: the first run stopped after the poison tx with "isFlagged is true but no AddressFlagged log was found". The Base RPC's `eth_call` node was ahead of its `eth_getLogs` node; the log was there moments later. Fix: poll for the logs. Nothing was re-sent: the loop was resumed from the poison tx hash.
+- Result: poison -> callback in 5 Base blocks (1 s by timestamps). Lasna block timestamps run about 1 s behind Base, so the Lasna hop cannot be timed separately; no wall-clock measurement for this run (it died before it).
+- Cost finding: reacts are not cheap and not all equal: ContactAdded react 176,564 gas (two subscribes), poison react 124,508 gas (plus the callback), and a plain transfer of a watched wallet to a contact about 0.0118 lREACT with no callback. The reactive contract has 0.0503 lREACT left, enough for roughly 3 more reacts.
