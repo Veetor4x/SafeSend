@@ -8,16 +8,16 @@ import {PoisonGuardReactive} from "../src/PoisonGuardReactive.sol";
 /// Env: PRIVATE_KEY (never logged), REGISTRY_ADDR, optional MATCH_N (default 4).
 contract DeployReactive is Script {
     uint256 constant BASE_SEPOLIA = 84532;
-    /// @dev lREACT sent to the reactive contract to pay for reactive transactions. Each reactive tx that
-    ///      requests a callback cost ~0.0124 lREACT in the smoke test (0.2 lREACT is roughly 16 of them).
-    uint256 constant REACTIVE_FUNDING = 0.2 ether;
-
+    /// @dev Optional env REACTIVE_FUNDING_WEI: lREACT sent with the constructor (default 0). Funding can also be
+    ///      topped up any time with a plain transfer to the reactive contract (it has `receive()`). Each reactive tx
+    ///      that requests a callback cost ~0.0124 lREACT in the smoke test.
     function deploy() external {
         uint256 pk = vm.envUint("PRIVATE_KEY");
         address registry = vm.envAddress("REGISTRY_ADDR");
         uint8 n = uint8(vm.envOr("MATCH_N", uint256(4)));
+        uint256 funding = vm.envOr("REACTIVE_FUNDING_WEI", uint256(0));
         vm.startBroadcast(pk);
-        PoisonGuardReactive guard = new PoisonGuardReactive{value: REACTIVE_FUNDING}(registry, BASE_SEPOLIA, n);
+        PoisonGuardReactive guard = new PoisonGuardReactive{value: funding}(registry, BASE_SEPOLIA, n);
         vm.stopBroadcast();
         console.log("REACTIVE_ADDR =", address(guard));
     }
