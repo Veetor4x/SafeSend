@@ -20,9 +20,9 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - [x] Mocks: `TestUSD` (open mint, 6 decimals), `PoisonToken` (forged `Transfer`), 3 tests
 - [ ] Read Reactive Omni docs: Omni base contract, subscriptions, callback format
 - [x] `PoisonGuardReactive` on Lasna: lookalike (+ optional DUST rule, off by default), callback to flag (31 unit tests + e2e against the real registry, 100% line coverage)
-- [ ] Deploy to Base Sepolia + Lasna, fund the callback contract
+- [x] Deploy to Base Sepolia + Lasna, fund the callback contract (addresses and tx hashes in docs/TXS.md)
 - [ ] `scripts/poison.ts`: generate a lookalike address and send dust (demo)
-- [ ] Export ABIs to `/shared/abi`, addresses to `/shared/addresses.json`
+- [x] Export ABIs to `/shared/abi`, addresses to `/shared/addresses.json` (`contracts/scripts/export-abis.ts`)
 
 ## Both
 - [ ] Register on the DoraHacks page ("Set It and Forget It" track)
@@ -61,3 +61,9 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 | Base Sepolia | Deploy 4 contracts + link + demo txs (gas) | about 0.0001 ETH |
 | Base Sepolia | Fund ContactRegistry for callbacks | 0.0002 ETH |
 | Base Sepolia | **Total** (deployer has about 0.0015) | **about 0.0029 ETH** |
+
+### Step 5: deploy (lean budget)
+- Deployed with about 0.0015 ETH and 0.149 lREACT: bought 0.11 lREACT via the faucet (0.0011 ETH), deployed the reactive contract unfunded (new env `REACTIVE_FUNDING_WEI`, default 0), then topped it up with 0.1 lREACT by plain transfer (it has `receive()`).
+- Problem: the first Lasna broadcast was rejected before sending ("insufficient funds ... tx cost 0.4027"). Forge padded the gas limit (about 2M) and priced at 200 gwei, and Lasna checks balance >= gas limit x max fee up front, although the real charge is gas used x 100 gwei. Nothing was spent. Fix: `--with-gas-price 100000000000 --gas-estimate-multiplier 110`.
+- Exported ABIs and addresses with `node --experimental-strip-types scripts/export-abis.ts` (env: REGISTRY_ADDR, SAFESEND_ADDR, REACTIVE_ADDR, TEST_USD_ADDR, POISON_TOKEN_ADDR). `shared/addresses.json` keeps the original flat keys and adds TestUSD, PoisonToken and a `chains` block.
+- Remaining runway: about 16 reactive txs worth of lREACT in the reactive contract (0.1 lREACT, about 0.0084-0.0124 each); about 0.00018 ETH on Base for the demo txs. Top up the reactive contract with a plain transfer when needed.
