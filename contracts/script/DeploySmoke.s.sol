@@ -18,9 +18,9 @@ contract DeploySmoke is Script {
     uint256 constant BASE_SEPOLIA = 84532;
 
     /// @dev Amount of Base Sepolia ETH sent to the receiver to pay callback debt.
-    uint256 constant RECEIVER_FUNDING = 0.005 ether;
+    uint256 constant RECEIVER_FUNDING = 0.0005 ether;
     /// @dev lREACT sent to the reactive contract on Lasna.
-    uint256 constant REACTIVE_FUNDING = 1 ether;
+    uint256 constant REACTIVE_FUNDING = 0.1 ether;
 
     function deployBase() external {
         uint256 pk = vm.envUint("PRIVATE_KEY");
