@@ -19,7 +19,7 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - [x] `SafeSend` + tests (17 tests: blocks non-contacts and flagged, reentrancy via native + ERC-20, fuzz)
 - [x] Mocks: `TestUSD` (open mint, 6 decimals), `PoisonToken` (forged `Transfer`), 3 tests
 - [ ] Read Reactive Omni docs: Omni base contract, subscriptions, callback format
-- [ ] `PoisonGuardReactive` on Lasna: lookalike + dust detection, callback to flag
+- [x] `PoisonGuardReactive` on Lasna: lookalike (+ optional DUST rule, off by default), callback to flag (31 unit tests + e2e against the real registry, 100% line coverage)
 - [ ] Deploy to Base Sepolia + Lasna, fund the callback contract
 - [ ] `scripts/poison.ts`: generate a lookalike address and send dust (demo)
 - [ ] Export ABIs to `/shared/abi`, addresses to `/shared/addresses.json`
@@ -41,3 +41,23 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - Step 3 design decisions (ContactRegistry): `flagAddress` returns silently (no revert) for an existing contact or an already-flagged address, so duplicate callbacks are not billed as failures and the first `flaggedAt` is kept. It reverts on wrong proxy, wrong/unset reactive, invalid reason, zero addresses. `addContact` rejects a currently flagged address until the owner calls `unflag`. `isVerifiedContact(owner, addr)` = contact AND verified AND not flagged; SafeSend also checks `isFlagged` first for a clearer error.
 - Mutation check on step 3: removing `nonReentrant`, the flag check, or the `rvmSender` check each makes the matching tests fail.
 - `forge test` total: 51 passing (smoke 9, registry 22, SafeSend 17, mocks 3). Nothing deployed for step 3.
+
+### Step 4: PoisonGuardReactive
+- Design: mirrors contacts from `ContactAdded`/`ContactRemoved` (emitter must be the registry); on an owner's first contact subscribes `Transfer` (chain = origin, any contract) with topic2 = owner (incoming) and topic1 = owner (outgoing); unsubscribes both (exact same args) when the last contact is removed. `react` returns instead of reverting on everything that does not match (opCode != 3 incl. ERC-721, wrong chain/emitter, dirty topic bits, mints/burns, self transfers, unwatched owners).
+- "Already flagged" on the reactive side = a flag callback was already requested for (owner, suspect); the reactive contract cannot read the registry. Consequence: if an owner unflags a false positive, it is not re-flagged.
+- Same-chain callback: destination chain = origin chain (Base Sepolia), recipient = registry, `flagAddress(address(0), owner, suspect, reason)`. Gas limit 250k (owner-settable).
+- Owner-only config: `setMatchN` (1..20), `setDustConfig(enabled, threshold)` (raw token units, off by default), `setCallbackGasLimit`.
+- Tests: 82 total passing. Mutation check (opCode check, exact-contact skip, dedupe, mirror removal, watched check, prefix match, registry-emitter check) all caught.
+- Cost finding: every ERC-20 transfer into/out of a watched wallet triggers a reactive tx (smoke test: ~84k gas at 100 gwei, about 0.0084 lREACT; with a callback ~0.0124 lREACT in total). Worth mentioning in the README as the running cost of "set it and forget it"; the narrow per-owner subscriptions keep it to watched wallets only.
+- Deploy scripts `DeployBase.s.sol` / `DeployReactive.s.sol` written and dry-run only (not broadcast). Lasna estimate for the reactive deploy: 1,562,527 gas (about 0.156 lREACT at 100 gwei, upper bound); Base deploys 3.29M gas (about 0.00004 ETH).
+
+### Full deploy budget (step 5, not yet run)
+| Chain | Item | Amount |
+|---|---|---|
+| Lasna | PoisonGuardReactive deploy (upper bound) | 0.157 lREACT |
+| Lasna | Fund PoisonGuardReactive (about 16 reactive txs) | 0.20 lREACT |
+| Lasna | **Total** (deployer has 0.149) | **about 0.36 lREACT** |
+| Base Sepolia | lREACT faucet purchase (0.25 lREACT) | 0.0025 ETH |
+| Base Sepolia | Deploy 4 contracts + link + demo txs (gas) | about 0.0001 ETH |
+| Base Sepolia | Fund ContactRegistry for callbacks | 0.0002 ETH |
+| Base Sepolia | **Total** (deployer has about 0.0015) | **about 0.0029 ETH** |

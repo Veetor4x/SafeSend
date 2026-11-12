@@ -15,6 +15,7 @@ contract MockSystem {
     }
 
     Sub[] public subs;
+    Sub[] public unsubs;
     ISystemContract.CallbackConfiguration_V_1_0[] internal _callbacks;
     mapping(address => uint256) public debt;
 
@@ -22,7 +23,13 @@ contract MockSystem {
         subs.push(Sub(c, t, t0, t1, t2, t3));
     }
 
-    function unsubscribe(uint256, address, uint256, uint256, uint256, uint256) external {}
+    function unsubscribe(uint256 c, address t, uint256 t0, uint256 t1, uint256 t2, uint256 t3) external {
+        unsubs.push(Sub(c, t, t0, t1, t2, t3));
+    }
+
+    function unsubsLength() external view returns (uint256) {
+        return unsubs.length;
+    }
 
     function requestCallbackV_1_0(ISystemContract.CallbackConfiguration_V_1_0 memory cfg) external {
         _callbacks.push(cfg);
