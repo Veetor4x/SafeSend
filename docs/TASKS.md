@@ -15,8 +15,9 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - [x] Foundry setup (forge 1.5.1, solc 0.8.30, reactive-lib-omni, OpenZeppelin v5.7.0, forge-std)
 - [x] Smoke contracts + tests (PingOrigin, PingReactive, PingReceiver; 9 tests pass)
 - [x] Smoke loop deployed; origin -> reactive -> callback confirmed (~2 s), 3 tx hashes in docs/TXS.md
-- [ ] `ContactRegistry` + tests
-- [ ] `SafeSend` + tests (blocks unverified and flagged addresses)
+- [x] `ContactRegistry` + tests (22 tests, 100% coverage)
+- [x] `SafeSend` + tests (17 tests: blocks non-contacts and flagged, reentrancy via native + ERC-20, fuzz)
+- [x] Mocks: `TestUSD` (open mint, 6 decimals), `PoisonToken` (forged `Transfer`), 3 tests
 - [ ] Read Reactive Omni docs: Omni base contract, subscriptions, callback format
 - [ ] `PoisonGuardReactive` on Lasna: lookalike + dust detection, callback to flag
 - [ ] Deploy to Base Sepolia + Lasna, fund the callback contract
@@ -37,3 +38,6 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - `eth_getLogs` on Base Sepolia RPC is limited to a 200-block range (about 40 s at 200 ms blocks); query narrow windows around the tx.
 - Lasna gas price is ~100-200 gwei, so a reactive contract deploy costs ~0.05 lREACT. Funding 0.1 lREACT on top was enough; 0.3 lREACT from 0.003 ETH covers the smoke test.
 - Smoke budget used on Base Sepolia: about 0.0035 ETH (0.003 faucet + 0.0005 receiver + gas under 0.00005).
+- Step 3 design decisions (ContactRegistry): `flagAddress` returns silently (no revert) for an existing contact or an already-flagged address, so duplicate callbacks are not billed as failures and the first `flaggedAt` is kept. It reverts on wrong proxy, wrong/unset reactive, invalid reason, zero addresses. `addContact` rejects a currently flagged address until the owner calls `unflag`. `isVerifiedContact(owner, addr)` = contact AND verified AND not flagged; SafeSend also checks `isFlagged` first for a clearer error.
+- Mutation check on step 3: removing `nonReentrant`, the flag check, or the `rvmSender` check each makes the matching tests fail.
+- `forge test` total: 51 passing (smoke 9, registry 22, SafeSend 17, mocks 3). Nothing deployed for step 3.
