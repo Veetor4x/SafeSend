@@ -8,6 +8,7 @@ import { REGISTRY, registryAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS, type Conta
 import { addrUrl, errMessage, isLookalike, short, timeAgo, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
 import { useFlags } from "@/hooks/useFlags";
+import { useFlagTx } from "@/hooks/useFlagTx";
 import { Avatar } from "./Avatar";
 import { AddContact } from "./AddContact";
 import { SendSheet } from "./SendSheet";
@@ -164,6 +165,9 @@ function PasteSend({
   const [verified, flagged, reason] = (data as [boolean, boolean, number] | undefined) ?? [];
   const flag = flags.find((f) => f.address.toLowerCase() === a.toLowerCase());
   const contact = contacts.find((c) => c.address.toLowerCase() === a.toLowerCase());
+  // Not in the scanned history? Look the flag tx up by timestamp instead of linking to the registry.
+  const lookup = useFlagTx(owner, valid ? (a as Address) : undefined, valid && flagged === true && !flag);
+  const flagHash = flag?.txHash ?? lookup.data ?? undefined;
 
   return (
     <section className={card}>
@@ -183,10 +187,12 @@ function PasteSend({
           <p className="mt-1 text-sm text-red-100">
             This address was flagged as a scam ({reason === 2 ? "DUST" : "LOOKALIKE"}). SafeSend won&apos;t send to it.
           </p>
-          {flag ? (
-            <a className="mt-2 inline-block text-sm text-red-200 underline" href={txUrl(flag.txHash)} target="_blank" rel="noreferrer">View the flag transaction</a>
+          {flagHash ? (
+            <a className="mt-2 inline-block text-sm text-red-200 underline" href={txUrl(flagHash)} target="_blank" rel="noreferrer">View the flag transaction</a>
+          ) : lookup.isLoading ? (
+            <p className="mt-2 text-sm text-red-200">Finding the flag transaction…</p>
           ) : (
-            <a className="mt-2 inline-block text-sm text-red-200 underline" href={addrUrl(REGISTRY)} target="_blank" rel="noreferrer">View registry on Basescan</a>
+            <a className="mt-2 inline-block text-sm text-red-200 underline" href={addrUrl(REGISTRY)} target="_blank" rel="noreferrer">Flag tx not found: view registry on Basescan</a>
           )}
         </div>
       )}
