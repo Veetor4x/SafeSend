@@ -2,7 +2,7 @@
 
 ## Project
 SafeSend: an anti-scam address book. Send crypto by tapping a friend's photo; a Reactive contract automatically flags lookalike (address-poisoning) addresses, and SafeSend blocks sends to them on-chain.
-Repo: github.com/Veetor4x/SafeSend (private; goes public before submitting). Branches: main (always working, PRs only), contracts-dev (me), frontend-dev (friend). Only touch /contracts, /shared, /docs unless told otherwise.
+Repo: github.com/Veetor4x/SafeSend (private; goes public before submitting). I'm solo now (teammate left); Claude Code builds contracts AND frontend. Branches: main (always working; PRs go straight into main, no contracts-dev/frontend-dev branches). Touch /contracts, /shared, /docs, /frontend.
 
 ## Hackathon rules that affect the build
 - Reactive Omni Buildathon (DoraHacks), track "Set It and Forget It". Deadline Dec 5, 2026; we submit Dec 4.
@@ -55,7 +55,7 @@ PoisonGuardReactive (Lasna)
 - Owner-only setters for N and the dust threshold. payable + coverDebt().
 Mocks: TestUSD (mintable ERC-20), PoisonToken (poison(from, to, amount) emits Transfer with a forged `from`; it's a demo-only, labelled mock of how real fake-token poisoning works).
 
-## Frontend interface (keep stable; my friend uses mocks with these shapes)
+## Frontend interface (/frontend: Next.js + wagmi v2 + viem + Tailwind, injected wallet only; reads /shared; no mocks)
 type Contact = { address: `0x${string}`; label: string; avatarURI: string; verified: boolean };
 type Flag = { address: `0x${string}`; reason: 'LOOKALIKE' | 'DUST'; txHash: `0x${string}`; flaggedAt: number };
 // reason enum: 1 = LOOKALIKE, 2 = DUST. txHash and flaggedAt come from AddressFlagged event logs.
@@ -82,7 +82,7 @@ docs/TASKS.md (progress + build log of problems and fixes), docs/TXS.md (every l
 
 ## Environment variables (names only; values live in a git-ignored .env)
 PRIVATE_KEY (burner testnet wallet only), DEPLOYER_ADDRESS, BASE_SEPOLIA_RPC, LASNA_RPC, BASESCAN_API_KEY (optional), CALLBACK_PROXY_BASE_SEPOLIA, SYSTEM_CONTRACT, REGISTRY_ADDR, SAFESEND_ADDR, REACTIVE_ADDR, TEST_USD_ADDR, POISON_TOKEN_ADDR, MATCH_N
-Frontend: NEXT_PUBLIC_CHAIN_ID, NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
+Frontend: none required (injected wallet only, no WalletConnect)
 
 ## Security rules
 - Testnets and a fresh burner wallet only. Never ask for, print, log or commit a private key or seed phrase. .env must be in .gitignore before the first commit.
@@ -95,4 +95,4 @@ Frontend: NEXT_PUBLIC_CHAIN_ID, NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
 - All addresses + tx hashes in docs/TXS.md and the README, clickable on the explorers.
 
 ## How to work with me
-I'm mostly on my phone: give complete files, exact commands one at a time, and short explanations. Commit to contracts-dev with clear messages.
+I'm mostly on my phone: give complete files, exact commands one at a time, and short explanations. Commit with clear messages and open PRs into main. Never spend lREACT needlessly: no broadcasting txs unless asked.

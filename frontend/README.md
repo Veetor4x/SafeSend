@@ -1,5 +1,32 @@
-# Frontend
+# SafeSend frontend
 
-Owner: frontend lead. Branch: `frontend-dev`.
+Next.js (App Router) + TypeScript + wagmi v2 + viem + Tailwind. Base Sepolia only, injected wallet only (MetaMask / MetaMask mobile in-app browser), system fonts, no WalletConnect project ID.
 
-Start with mock data shaped like the types in `/CLAUDE.md` ("The interface between frontend and contracts"), so you never have to wait for the contracts. When contracts are deployed, read ABIs from `/shared/abi` and addresses from `/shared/addresses.json`.
+Addresses come from `../shared/addresses.json` and ABIs from `../shared/abi/*.json`. Nothing is hard-coded. Re-export them after every contract deploy and the app picks them up.
+
+## Run
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm run lint
+```
+
+Phone testing: open the deployed URL inside the MetaMask app browser.
+
+## Optional env (see `.env.example`)
+
+- `NEXT_PUBLIC_BASE_SEPOLIA_RPC`: custom RPC (the public one caps `eth_getLogs` at 200 blocks).
+- `NEXT_PUBLIC_LOGS_WINDOW` / `NEXT_PUBLIC_LOGS_LOOKBACK`: log window size and how far back to scan for flags (defaults 200 / 40000 blocks, about 2 h). Flags found are cached in localStorage, and "is this address blocked" checks always read on-chain state.
+
+## Deploy on Vercel (free)
+
+1. vercel.com -> Add New Project -> import `Veetor4x/SafeSend`.
+2. **Root Directory: `frontend`**. Keep "Include source files outside of the Root Directory" **enabled** (needed for `/shared`).
+3. Framework: Next.js (auto). Deploy. No env vars required.
+
+## Notes
+
+- No mint spam: "Get test USD" mints 100 once, only while the wallet balance is 0 and not already claimed.
+- The app never sends transactions on its own; every write needs a wallet confirmation.
