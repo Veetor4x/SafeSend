@@ -110,3 +110,12 @@ Origin event -> reactive contract -> callback for the judges: steps **5 -> 6 -> 
 ### Mocks used (labelled)
 - `PoisonToken` is a demo-only mock: it forges the `from` of a `Transfer` event, as real fake-token address poisoning does. `TestUSD` is a mock with an open `mint`.
 - The lookalike is built by copying the friend's first and last 4 hex chars (no vanity mining; it is the forged `from`, it never signs anything).
+
+## Top-up for the demo (2026-11-24)
+
+| Step | Chain | Tx |
+|---|---|---|
+| lREACT faucet `request()` (0.002 ETH -> 0.2 lREACT) | Base Sepolia | [0x9b7f14e0…89c0](https://sepolia.basescan.org/tx/0x9b7f14e08494add6d0f996aeab20d604d143ec4aaed12954e8f2facf44a089c0) |
+| Fund PoisonGuardReactive (0.18 lREACT, plain transfer) | Lasna | [0x2c9f347e…1be2](https://lasna.reactscan.net/tx/0x2c9f347e391191ca606a97b7eea31f747fccb88e07737d783b69d0d77abb1be2) |
+
+Balances after: PoisonGuardReactive 0.2303 lREACT (debt 0), deployer 0.0198 lREACT and 0.0032 ETH on Base, registry 0.0002 ETH.
