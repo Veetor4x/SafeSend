@@ -96,3 +96,8 @@ Frontend: none required (injected wallet only, no WalletConnect)
 
 ## How to work with me
 I'm mostly on my phone: give complete files, exact commands one at a time, and short explanations. Commit with clear messages and open PRs into main. Never spend lREACT needlessly: no broadcasting txs unless asked.
+
+## Standing rules (from the owner)
+1. Claude may squash-merge its own PRs into main as soon as `forge test`, `npm run build` and `npm run lint` all pass, without waiting. Never force-push to main.
+2. Stop and ask first only before: spending testnet funds beyond normal tx gas (buying lREACT, funding contracts, running the poison demo), making the repo public, or deleting anything.
+3. After each task, give a short summary: what changed, what's merged, what the owner needs to do (if anything).
