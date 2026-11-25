@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePublicClient, useReadContracts } from "wagmi";
-import { parseAbiItem, type Address } from "viem";
+import { parseAbiItem, toEventSelector, type Address } from "viem";
+import { fetchLogs, topicOf } from "@/lib/logsApi";
 import { REGISTRY, registryAbiT, REASONS, type Flag } from "@/lib/contracts";
 import { CHAIN } from "@/lib/config";
 
@@ -10,6 +11,7 @@ const EVENT = parseAbiItem(
   "event AddressFlagged(address indexed owner, address indexed addr, uint8 reason, uint256 flaggedAt)",
 );
 const POLL_MS = 3000;
+const FLAG_TOPIC = toEventSelector(EVENT);
 // The public Base Sepolia RPC caps eth_getLogs at 200 blocks, so history is scanned in small windows.
 // A better RPC (NEXT_PUBLIC_BASE_SEPOLIA_RPC) can raise these via NEXT_PUBLIC_LOGS_WINDOW / NEXT_PUBLIC_LOGS_LOOKBACK.
 const WINDOW = BigInt(process.env.NEXT_PUBLIC_LOGS_WINDOW ?? "200");
@@ -116,11 +118,20 @@ export function useFlags(owner: Address | undefined, onNew: (f: Flag) => void) {
     (async () => {
       try {
         const head = await client.getBlockNumber();
-        const cached = load(o);
+        // Full history from the server-side Etherscan proxy; the RPC scan below is the fallback.
+        const api = await fetchLogs({ address: REGISTRY, topic0: FLAG_TOPIC, topic1: topicOf(o) });
+        const cached = api ? null : load(o);
         const startBlock = cached ? BigInt(cached.fromBlock) : head > FALLBACK_LOOKBACK ? head - FALLBACK_LOOKBACK : 0n;
-        // Cached progress means earlier logs are in `logs`.
         if (cached) merge(cached.logs, false);
-        const found = await scan(startBlock, head, o);
+        const found: SavedFlag[] = api
+          ? api.map((l) => ({
+              address: (`0x${l.topics[2].slice(26)}`) as Address,
+              reason: Number(BigInt(`0x${l.data.slice(2, 66)}`)),
+              txHash: l.transactionHash,
+              flaggedAt: String(BigInt(`0x${l.data.slice(66, 130)}`)),
+              block: String(l.blockNumber),
+            }))
+          : await scan(startBlock, head, o);
         if (stop) return;
         merge(found, false);
         cursor.current = head + 1n;

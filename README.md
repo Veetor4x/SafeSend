@@ -190,3 +190,7 @@ See [`LICENSE`](LICENSE).
 ## Piggy Jar and Scam Radar
 
 Piggy Jar: `SaveJar` `0xeD134f49805bb9d00AAf7Cb66f2f7D0187Ec43d7` (Base) + `PiggyJarReactive` `0x897B39c28C169A8Ee61c924856919b2501124ba2` (Lasna). Turn on 5/10/20% auto-save of crew payments, with an optional SafeLock date. Proof loop in docs/TXS.md. Scam Radar counts how many wallets each flagged address tried to trick, from public `AddressFlagged` logs.
+
+## History and counts
+
+The app reads full history (fakes stopped, Scam Radar, Recent payments, Jar history) through a small serverless route, `/api/logs`, that queries the Etherscan v2 API server-side. It needs an `ETHERSCAN_API_KEY` env var on the host (never sent to the browser). Without it the app falls back to scanning recent blocks over RPC (about 2 hours).

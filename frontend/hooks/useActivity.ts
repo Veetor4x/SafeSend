@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePublicClient } from "wagmi";
-import { parseAbiItem, type Address } from "viem";
+import { parseAbiItem, toEventSelector, type Address } from "viem";
+import { fetchLogs, topicOf } from "@/lib/logsApi";
 import { CHAIN } from "@/lib/config";
 import { TESTUSD } from "@/lib/contracts";
 
@@ -12,6 +13,7 @@ const WINDOW = 200n;
 const CONCURRENCY = 6;
 const STEP = 6000n; // blocks per "look back" step (~20 min)
 const FIRST_LOOKBACK = 36000n; // first load goes back ~2 h unless it already has enough items
+const TRANSFER_TOPIC = toEventSelector(EVENT);
 const ZERO = "0x0000000000000000000000000000000000000000";
 const POLL_MS = 5000;
 
@@ -133,8 +135,24 @@ export function useActivity(owner: Address | undefined) {
     (async () => {
       try {
         const head = await client.getBlockNumber();
-        const cached = load(o);
-        if (cached) {
+        // Full history from the server-side Etherscan proxy (falls back to the RPC scan below).
+        const [out, inc] = await Promise.all([
+          fetchLogs({ address: TESTUSD, topic0: TRANSFER_TOPIC, topic1: topicOf(o) }),
+          fetchLogs({ address: TESTUSD, topic0: TRANSFER_TOPIC, topic2: topicOf(o) }),
+        ]);
+        const cached = out && inc ? null : load(o);
+        if (out && inc) {
+          const items: Activity[] = [...out, ...inc].map((l) => ({
+            hash: l.transactionHash,
+            from: `0x${l.topics[1].slice(26)}` as Address,
+            to: `0x${l.topics[2].slice(26)}` as Address,
+            value: String(BigInt(l.data)),
+            block: String(l.blockNumber),
+            ts: l.ts || undefined,
+          }));
+          state.current = { lo: 0n, hi: head + 1n, items };
+          setCanGoBack(false);
+        } else if (cached) {
           state.current = { lo: BigInt(cached.lo), hi: BigInt(cached.hi), items: cached.items };
           state.current.items.push(...(await scan(state.current.hi, head, o)));
           state.current.hi = head + 1n;

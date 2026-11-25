@@ -8,8 +8,8 @@ export function Photo({ src, name, size = 64, className = "" }: { src?: string; 
   const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
     <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden border-[3px] border-ink font-display font-extrabold ${className}`}
-      style={{ width: size, height: size, fontSize: size / 2.2, color: "var(--onp)", background: ok ? "var(--card)" : `hsl(${hue} 85% 78%)`, borderRadius: size > 70 ? 22 : 16 }}
+      className={`flex shrink-0 items-center justify-center overflow-hidden border-2 border-ink font-display font-extrabold ${className}`}
+      style={{ width: size, height: size, fontSize: size / 2.2, color: "var(--onp)", background: ok ? "var(--card)" : `hsl(${hue} 85% 78%)`, borderRadius: size > 70 ? 18 : 12 }}
     >
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -43,7 +43,7 @@ export function ShieldBadge({ size = 52 }: { size?: number }) {
 
 export function Wordmark() {
   return (
-    <span className="font-display text-[1.7rem] font-extrabold leading-none tracking-tight">
+    <span className="font-display text-[22px] font-extrabold leading-none tracking-tight">
       safesend<span className="text-acct">.</span>
     </span>
   );
@@ -95,7 +95,7 @@ export function Sheet({ children, onClose, label }: { children: React.ReactNode;
     <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-[rgba(10,6,24,.6)] sm:items-center" onClick={onClose}>
       <div
         role="dialog" aria-modal="true" aria-label={label}
-        className="sheet-in max-h-[94vh] w-full max-w-[460px] space-y-4 overflow-y-auto rounded-t-[30px] border-[3px] border-b-0 border-ink bg-sheet p-5 pb-8 sm:rounded-[30px] sm:border-b-[3px]"
+        className="sheet-in max-h-[94vh] w-full max-w-[420px] space-y-3 overflow-y-auto rounded-t-[22px] border-2 border-b-0 border-ink bg-sheet p-4 pb-7 sm:rounded-[22px] sm:border-b-2"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto -mt-1 h-1.5 w-12 rounded-full bg-ink/25 sm:hidden" />
@@ -109,7 +109,7 @@ export function SheetHeader({ title, onClose }: { title: string; onClose: () => 
   return (
     <div className="flex items-center justify-between">
       <h2 className="text-2xl">{title}</h2>
-      <button onClick={onClose} aria-label="Close" className="btn btn-sm !min-w-11 !px-0 text-xl">✕</button>
+      <button onClick={onClose} aria-label="Close" className="btn btn-sm !min-w-11 !px-0 text-lg">✕</button>
     </div>
   );
 }

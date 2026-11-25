@@ -172,40 +172,53 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .story-flag { animation: flag-up .6s var(--pop-ease) .3s both; }
 
 
-/* ---------- compact sizing for phones (scales the whole UI down ~15-20%) ---------- */
+/* ---------- compact, calm sizing for phones ---------- */
 html { font-size: 14px; }
-body { font-size: 15px; line-height: 1.4; }
-.text-xs { font-size: 12px; line-height: 1.35; }
-.text-sm { font-size: 13px; line-height: 1.4; }
-.text-base { font-size: 15px; line-height: 1.4; }
-.text-lg { font-size: 16px; line-height: 1.35; }
-.text-xl { font-size: 18px; line-height: 1.25; }
-.text-2xl { font-size: 20px; line-height: 1.2; }
-[role="dialog"] h2.text-2xl { font-size: 24px; }
-.text-3xl { font-size: 24px; line-height: 1.15; }
-.text-4xl { font-size: 28px; line-height: 1.1; }
-.text-5xl { font-size: 48px; line-height: 1.05; }
-.text-\[3\.6rem\] { font-size: 44px; }
-.text-\[3\.4rem\] { font-size: 48px; }
-.text-\[2\.6rem\] { font-size: 32px; }
-.text-\[1\.7rem\] { font-size: 24px; }
-.p-5 { padding: 14px; }
-.p-4 { padding: 12px; }
-.sticker { border-radius: 18px; }
-.sticker-flat { border-radius: 16px; }
-.btn { min-height: 48px; font-size: 1rem; padding: 0 18px; }
-.btn-sm { min-height: 44px; font-size: .92rem; padding: 0 14px; }
-.field { min-height: 48px; font-size: 15px; border-radius: 16px; }
-.key { min-height: 52px; font-size: 1.45rem; border-radius: 16px; }
-/* rem-based touch targets stay >= 44px even with the smaller root size */
-.min-h-11 { min-height: 44px; }
-.min-w-11 { min-width: 44px; }
-.h-11 { height: 44px; }
-.w-11 { width: 44px; }
-.min-h-12 { min-height: 48px; }
+body { font-size: 14px; line-height: 1.4; }
+.text-xs { font-size: 11px; line-height: 1.35; }
+.text-sm { font-size: 12px; line-height: 1.4; }
+.text-base { font-size: 14px; line-height: 1.4; }
+.text-lg { font-size: 15px; line-height: 1.35; }
+.text-xl { font-size: 16px; line-height: 1.25; }
+.text-2xl { font-size: 17px; line-height: 1.2; }
+[role="dialog"] h2.text-2xl, [role="dialog"] h1.text-2xl { font-size: 20px; }
+.text-3xl { font-size: 20px; line-height: 1.15; }
+.text-4xl { font-size: 24px; line-height: 1.1; }
+.text-5xl { font-size: 40px; line-height: 1.05; }
+.text-\[3\.6rem\] { font-size: 34px; }
+.text-\[3\.4rem\] { font-size: 40px; }
+.text-\[2\.6rem\] { font-size: 28px; }
+.text-\[1\.7rem\] { font-size: 20px; }
+.text-\[2rem\] { font-size: 24px; }
+.text-\[2\.2rem\] { font-size: 28px; }
+.border-\[3px\] { border-width: 2px; }
+.p-5 { padding: 12px; }
+.p-4 { padding: 10px; }
+.p-3 { padding: 10px; }
+.space-y-6 > :not(:last-child) { margin-bottom: 14px; }
+.space-y-5 > :not(:last-child) { margin-bottom: 12px; }
+.sticker { border-width: 2px; border-radius: 16px; box-shadow: 3px 3px 0 var(--shade); }
+.sticker-flat { border-width: 2px; border-radius: 14px; }
+.btn { min-height: 44px; font-size: 15px; padding: 0 16px; border-width: 2px; box-shadow: 3px 3px 0 var(--shade); }
+.btn:active:not(:disabled) { transform: translate(2px, 2px) scale(.97); box-shadow: 1px 1px 0 var(--shade); }
+.btn-sm { min-height: 40px; font-size: 13px; padding: 0 12px; }
+.chip { border-width: 2px; min-height: 24px; font-size: 11px; padding: 0 8px; }
+.chip-btn { min-height: 40px; font-size: 13px; padding: 0 12px; }
+.field { min-height: 44px; font-size: 14px; border-width: 2px; border-radius: 14px; }
+.key { min-height: 48px; font-size: 1.3rem; border-width: 2px; border-radius: 14px; box-shadow: 2px 2px 0 var(--shade); }
+.min-h-11 { min-height: 40px; }
+.min-w-11 { min-width: 40px; }
+.h-11 { height: 40px; }
+.w-11 { width: 40px; }
+.min-h-12 { min-height: 44px; }
 
 /* ---------- Piggy Jar ---------- */
 @keyframes coin-drop { 0% { transform: translateY(-70px); opacity: 0; } 15% { opacity: 1; } 60% { transform: translateY(6px); } 78% { transform: translateY(-5px); } 100% { transform: translateY(0); opacity: 1; } }
 .coin-drop { animation: coin-drop .9s cubic-bezier(.3,.7,.4,1) both; }
 @keyframes jar-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .jar-fill { transform-origin: bottom; animation: jar-fill 1s var(--pop-ease) both; }
+@keyframes coin-pop { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); } to { transform: scale(1); opacity: 1; } }
+.coin-pop { transform-box: fill-box; transform-origin: center; animation: coin-pop .5s var(--pop-ease) both; }
+@keyframes wiggle-once { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg) scale(1.2); } 45% { transform: rotate(12deg) scale(1.2); } 70% { transform: rotate(-6deg); } }
+.wiggle-once { animation: wiggle-once .9s ease both; }
+.orbit { inset: -4px; }

@@ -219,3 +219,10 @@ No lREACT spent. v1 ContactProfiles `0x1497e32b78e183D0343150EFf36e1785a0eAEFb6`
 
 lREACT costs: RuleSet react ~0.0141, each auto-save ~0.0132 on PiggyJar plus ~0.0262 on the Guard (the jar's transferFrom is an outgoing Transfer from a watched wallet, so the Guard reacts too). Guard balance after demo ~0.0304, needs a top-up.
 Mocked/limits: crew mirror only learns contacts added after deploy; `seedCrew` is an owner-trusted backfill. Scam Radar reads only recent history (public RPC 200-block log cap), cached on the device. 139 tests.
+
+## Fuel top-up (Reactive lREACT)
+
+- Faucet: 0.022 ETH on Base Sepolia -> 2.2 lREACT to the deployer, tx [0x8117db69…3865](https://sepolia.basescan.org/tx/0x8117db6935fa4c9f4666ee86950b8b0c045afd7fb6e372cb5c118e3d65193865).
+- PoisonGuardReactive +1.2 lREACT: [0xadfe66f6…c07c](https://lasna.reactscan.net/tx/0xadfe66f603f91ebabf19a62c12d3039c05ea6586b2056876fb2a2afa720bc07c).
+- PiggyJarReactive +0.6 lREACT: [0x7ea87370…b0b](https://lasna.reactscan.net/tx/0x7ea8737020c30120fee57ba527ef0f8824b5e8c0dffeb7cfd1de0485e7d1b0b5).
+- Balances after: Guard 1.2304, PiggyJarReactive 0.6054, deployer 0.4021 lREACT; deployer ~0.0040 ETH. Debts on both: 0.

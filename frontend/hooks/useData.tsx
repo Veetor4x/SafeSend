@@ -8,6 +8,8 @@ import {
   PROFILES, profilesAbiT, REGISTRY, registryAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS, type Contact, type Flag, type Profile,
 } from "@/lib/contracts";
 import { isLookalike } from "@/lib/utils";
+import { DAD_AVATAR } from "@/lib/avatars";
+import { loadOrder, orderPeople, saveOrder } from "@/lib/order";
 import { useFlags } from "./useFlags";
 import { useActivity, type Activity } from "./useActivity";
 import { useJar } from "./useJar";
@@ -35,6 +37,7 @@ type Data = {
   jar: ReturnType<typeof useJar>;
   jarDrop: number;
   radar: ReturnType<typeof useRadar>;
+  move: (address: string, dir: -1 | 1) => void;
 };
 const Ctx = createContext<Data | null>(null);
 export const useData = () => {
@@ -70,6 +73,11 @@ export function DataProvider({ owner, children }: { owner: Address; children: Re
   const act = useActivity(owner);
   const radar = useRadar();
   const [jarDrop, setJarDrop] = useState(0);
+  const [saved, setSaved] = useState<string[]>([]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSaved(loadOrder(owner));
+  }, [owner]);
   const nameRef = useRef<(a: string) => string | undefined>(() => undefined);
   const jar = useJar(owner, (e) => {
     const who = e.from ? nameRef.current(e.from) : undefined;
@@ -87,27 +95,39 @@ export function DataProvider({ owner, children }: { owner: Address; children: Re
       return {
         ...c,
         name: p?.name || c.label,
-        photo: p?.avatar || c.avatarURI,
+        photo: p?.avatar || ((p?.name || c.label).trim().toLowerCase() === "dad" ? DAD_AVATAR : c.avatarURI),
         tag: p?.tag ?? "",
         hasProfile: !!p && p.updatedAt > 0,
         sends: sends.get(c.address.toLowerCase()) ?? 0,
       };
     });
     // people you've set up in the photo book first, then by how often you pay them
-    return list.sort((a, b) => Number(b.hasProfile) - Number(a.hasProfile) || b.sends - a.sends || a.name.localeCompare(b.name));
-  }, [contacts, rawProfiles, act.items, owner]);
+    return orderPeople(list, saved);
+  }, [contacts, rawProfiles, act.items, owner, saved]);
 
   const twinOf = useCallback((a: string) => people.find((p) => isLookalike(p.address, a)), [people]);
   const nameFor = useCallback((a: string) => people.find((p) => p.address.toLowerCase() === a.toLowerCase())?.name, [people]);
   useEffect(() => {
     nameRef.current = nameFor;
   });
+  const move = useCallback(
+    (address: string, dir: -1 | 1) => {
+      const order = people.map((p) => p.address.toLowerCase());
+      const i = order.indexOf(address.toLowerCase());
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= order.length) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      saveOrder(owner, order);
+      setSaved(order);
+    },
+    [people, owner],
+  );
   const refresh = useCallback(() => void qc.invalidateQueries(), [qc]);
 
   const value: Data = {
     owner, balance: balance as bigint | undefined, people, contactsLoading, flags, stopped, flagsLoading,
     activity: act.items, activityLoading: act.loading, canGoBack: act.canGoBack, lookFurtherBack: act.lookFurtherBack,
-    twinOf, nameFor, refresh, refetchFlagStatus: () => void refetchStatus(), jar, jarDrop, radar,
+    twinOf, nameFor, refresh, refetchFlagStatus: () => void refetchStatus(), jar, jarDrop, radar, move,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

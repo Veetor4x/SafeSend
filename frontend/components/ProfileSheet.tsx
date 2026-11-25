@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePublicClient } from "wagmi";
+import { CHAIN } from "@/lib/config";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAddress, type Address } from "viem";
 import { PROFILES, profilesAbiT, REGISTRY, registryAbiT, TAGS } from "@/lib/contracts";
@@ -16,7 +18,9 @@ const bytes = (s: string) => new TextEncoder().encode(s).length;
 
 /** One sheet for both "Edit a favourite" and "Add a favourite" (photo, tag, name). */
 export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: () => void }) {
-  const { owner, people, twinOf, radar } = useData();
+  const { owner, people, twinOf, radar, move } = useData();
+  const client = usePublicClient({ chainId: CHAIN.id });
+  const [fee, setFee] = useState<number | null | "n/a">(null);
   const qc = useQueryClient();
   const editing = mode.kind === "edit" ? mode.person : undefined;
   const [addr, setAddr] = useState(mode.kind === "add" ? (mode.prefill ?? "") : "");
@@ -47,6 +51,29 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
   const tagTooLong = newTag !== null && bytes(newTag.trim()) > 24;
   const busy = state === "wallet" || state === "pending";
   const canSave = !busy && name.trim().length > 0 && (editing ? true : valid && !addrErr) && !tagTooLong;
+
+  const finalTagNow = newTag !== null ? newTag.trim() : tag;
+  const changedNow = !!editing && (photo !== editing.photo || finalTagNow !== editing.tag || name.trim() !== editing.name) && name.trim().length > 0;
+  useEffect(() => {
+    if (!client || !editing || !changedNow) return;
+    let stop = false;
+    const t = setTimeout(async () => {
+      try {
+        const [gas, price] = await Promise.all([
+          client.estimateContractGas({ address: PROFILES, abi: profilesAbiT, functionName: "setProfile", args: [editing.address, name.trim(), photo, finalTagNow], account: owner }),
+          client.getGasPrice(),
+        ]);
+        if (!stop) setFee(Number(gas * price) / 1e18);
+      } catch {
+        if (!stop) setFee("n/a");
+      }
+    }, 400);
+    return () => {
+      stop = true;
+      clearTimeout(t);
+    };
+  }, [client, editing, changedNow, name, photo, finalTagNow, owner]);
+  const feeLabel = fee === null || fee === "n/a" || !changedNow ? "" : ` · fee ${Number(fee.toPrecision(2)).toFixed(8).replace(/0+$/, "").replace(/\.$/, "")} ETH`;
 
   async function pick(file?: File | null) {
     if (!file) return;
@@ -174,8 +201,17 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
       </div>
 
       <button className="btn btn-orange shimmer w-full !min-h-[48px]" disabled={!canSave} onClick={save}>
-        {state === "wallet" ? "Confirm in your wallet…" : state === "pending" ? phase || "Saving…" : state === "done" ? "Saved ✓" : editing ? "Save" : twin ? "Add anyway" : "Add favourite"}
+        {state === "wallet" ? "Confirm in your wallet…" : state === "pending" ? phase || "Saving…" : state === "done" ? "Saved ✓" : editing ? `Save${feeLabel}` : twin ? "Add anyway" : "Add favourite"}
       </button>
+      {editing && (
+        <div className="flex items-center justify-between gap-2 rounded-[14px] border-2 border-ink bg-card p-2">
+          <span className="text-[13px] font-extrabold">Order in your crew</span>
+          <div className="flex gap-2">
+            <button className="btn btn-sm !min-w-11 !px-0" aria-label="Move up" onClick={() => move(editing.address, -1)}>↑</button>
+            <button className="btn btn-sm !min-w-11 !px-0" aria-label="Move down" onClick={() => move(editing.address, 1)}>↓</button>
+          </div>
+        </div>
+      )}
       {phase && busy && <p className="text-center text-sm text-muted">{phase}</p>}
       {hash && <a className="block text-center text-sm underline" target="_blank" rel="noreferrer" href={txUrl(hash)}>See receipt</a>}
       {err && <p className="text-sm font-extrabold text-danger">{err}</p>}

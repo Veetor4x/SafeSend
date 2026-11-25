@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePublicClient, useReadContracts } from "wagmi";
 import { parseEventLogs, type Address } from "viem";
 import { CHAIN } from "@/lib/config";
+import { fetchLogs, topicOf } from "@/lib/logsApi";
 import { JAR, jarAbiT, TESTUSD, testUsdAbiT } from "@/lib/contracts";
 
 // The public Base Sepolia RPC caps eth_getLogs at 200 blocks: scan in small windows, cache progress on the device.
@@ -115,10 +116,23 @@ export function useJar(owner: Address | undefined, onSaved: (e: JarEvent) => voi
     (async () => {
       try {
         const head = await client.getBlockNumber();
-        const cached = load(owner);
+        const api = await fetchLogs({ address: JAR, topic1: topicOf(o) });
+        const cached = api ? null : load(owner);
         const from = cached ? BigInt(cached.hi) : head > LOOKBACK ? head - LOOKBACK : 0n;
         items.current = cached?.items ?? [];
-        items.current.push(...(await scan(from, head)));
+        if (api) {
+          const parsed = api.length
+            ? (parseEventLogs({ abi: jarAbiT, logs: api.map((l) => ({ ...l, logIndex: 0, transactionIndex: 0, blockHash: "0x" as `0x${string}`, removed: false })) as never, eventName: ["Saved", "Withdrawn"] }) as unknown as {
+                eventName: string; args: { from?: Address; amount: bigint }; transactionHash: `0x${string}`; blockNumber: bigint;
+              }[])
+            : [];
+          const tsOf = new Map(api.map((l) => [l.transactionHash, l.ts]));
+          for (const l of parsed)
+            items.current.push({
+              kind: l.eventName === "Saved" ? "saved" : "withdrawn", hash: l.transactionHash, block: String(l.blockNumber),
+              amount: String(l.args.amount), from: l.args.from, ts: tsOf.get(l.transactionHash) || undefined,
+            });
+        } else items.current.push(...(await scan(from, head)));
         hi = head + 1n;
         if (stop) return;
         await publish();
