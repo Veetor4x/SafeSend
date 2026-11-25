@@ -8,7 +8,17 @@ const pad = (a: string) => `0x${a.toLowerCase().replace(/^0x/, "").padStart(64, 
 export const topicOf = pad;
 
 /** Full history from the server-side Etherscan proxy. Returns null if it is unavailable (callers fall back to the RPC scan). */
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function fetchLogs(p: { address: string; topic0?: string; topic1?: string; topic2?: string }): Promise<ApiLog[] | null> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const r = await fetchOnce(p);
+    if (r) return r;
+    await sleep(700 * (attempt + 1));
+  }
+  return null;
+}
+
+async function fetchOnce(p: { address: string; topic0?: string; topic1?: string; topic2?: string }): Promise<ApiLog[] | null> {
   try {
     const u = new URLSearchParams({ address: p.address });
     if (p.topic0) u.set("topic0", p.topic0);

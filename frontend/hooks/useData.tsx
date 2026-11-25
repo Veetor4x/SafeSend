@@ -14,6 +14,8 @@ import { useFlags } from "./useFlags";
 import { useActivity, type Activity } from "./useActivity";
 import { useJar } from "./useJar";
 import { useRadar } from "./useRadar";
+import { useRemoved } from "./useRemoved";
+import { sfx } from "@/lib/sound";
 import { useToast } from "@/components/Toast";
 
 export type Person = Contact & { name: string; photo: string; tag: string; hasProfile: boolean; sends: number };
@@ -37,6 +39,7 @@ type Data = {
   jar: ReturnType<typeof useJar>;
   jarDrop: number;
   radar: ReturnType<typeof useRadar>;
+  removed: Set<string>;
   move: (address: string, dir: -1 | 1) => void;
 };
 const Ctx = createContext<Data | null>(null);
@@ -67,11 +70,13 @@ export function DataProvider({ owner, children }: { owner: Address; children: Re
   });
 
   const { flags, stopped, loading: flagsLoading, refetchStatus } = useFlags(owner, () => {
+    sfx.thunk();
     toast("Fake blocked! It can't trick you.", "danger");
     qc.invalidateQueries();
   });
   const act = useActivity(owner);
   const radar = useRadar();
+  const removed = useRemoved(owner);
   const [jarDrop, setJarDrop] = useState(0);
   const [saved, setSaved] = useState<string[]>([]);
   useEffect(() => {
@@ -82,6 +87,7 @@ export function DataProvider({ owner, children }: { owner: Address; children: Re
   const jar = useJar(owner, (e) => {
     const who = e.from ? nameRef.current(e.from) : undefined;
     toast(`+$${Number(formatUnits(BigInt(e.amount), TUSD_DECIMALS)).toFixed(2)} saved${who ? ` from ${who}'s payment` : ""}`, "ok");
+    sfx.clink();
     setJarDrop((n) => n + 1);
     qc.invalidateQueries();
   });
@@ -127,7 +133,7 @@ export function DataProvider({ owner, children }: { owner: Address; children: Re
   const value: Data = {
     owner, balance: balance as bigint | undefined, people, contactsLoading, flags, stopped, flagsLoading,
     activity: act.items, activityLoading: act.loading, canGoBack: act.canGoBack, lookFurtherBack: act.lookFurtherBack,
-    twinOf, nameFor, refresh, refetchFlagStatus: () => void refetchStatus(), jar, jarDrop, radar, move,
+    twinOf, nameFor, refresh, refetchFlagStatus: () => void refetchStatus(), jar, jarDrop, radar, removed, move,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

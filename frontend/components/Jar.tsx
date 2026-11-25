@@ -72,12 +72,25 @@ export function JarArt({ level, drop, size = 96, coins = 0 }: { level: number; d
   );
 }
 
+function Pcts({ value, onPick, disabled }: { value: number; onPick: (b: number) => void; disabled?: boolean }) {
+  return (
+    <div>
+      <div className="mb-1.5 text-sm font-extrabold text-muted">How much to save from each payment?</div>
+      <div className="grid grid-cols-3 gap-2">
+        {[500, 1000, 2000].map((b) => (
+          <button key={b} className="chip chip-btn justify-center" aria-pressed={value === b} disabled={disabled} onClick={() => onPick(b)}>{b / 100}%</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const levelOf = (dollars: number) => 1 - 1 / (1 + dollars / 5);
 
 export function JarPage() {
   const { jar, jarDrop, nameFor, refresh } = useData();
   const qc = useQueryClient();
-  const [pct, setPct] = useState(1000);
+  const [picked, setPicked] = useState<number | null>(null);
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState<string>();
   const [err, setErr] = useState<string>();
@@ -106,6 +119,39 @@ export function JarPage() {
   const setRule = (bps: number, lock: number) =>
     sendTx({ address: JAR, abi: jarAbiT, functionName: "setRule", args: [bps, BigInt(lock)] });
 
+  const shownPct = picked ?? (on ? (jar.bps ?? 1000) : 1000);
+  const lockTs = !locked && date ? Math.floor(new Date(`${date}T23:59:59`).getTime() / 1000) : jar.lockUntil;
+  const changed = shownPct !== (jar.bps ?? 0) || (!locked && !!date);
+
+  function update() {
+    return run("Updating…", async () => {
+      if (!locked && date && lockTs <= Math.floor(Date.now() / 1000)) throw new Error("Pick a date in the future for the lock.");
+      await setRule(shownPct, lockTs);
+      setPicked(null);
+      setDate("");
+    });
+  }
+
+  const lockField = locked ? null : (
+    <div>
+      <div className="mb-1.5 text-sm font-extrabold text-muted">SafeLock <span className="font-semibold">(optional)</span></div>
+      <div className="relative w-full min-w-0">
+        <div className="field flex items-center justify-between gap-2">
+          <span className={date ? "" : "text-muted"}>{date ? new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "No lock"}</span>
+          <span aria-hidden className="text-muted">📅</span>
+        </div>
+        <input
+          type="date" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Lock until date"
+          className="absolute inset-0 h-full w-full min-w-0 max-w-full cursor-pointer opacity-0"
+        />
+        {date && (
+          <button type="button" aria-label="Clear lock date" onClick={() => setDate("")} className="absolute right-9 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink bg-card text-sm font-extrabold">✕</button>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-muted">Pick a date and you can&apos;t take money out until then. Handy if you&apos;d be tempted.</p>
+    </div>
+  );
+
   function turnOn() {
     return run("Turning on…", async () => {
       let lock = jar.lockUntil;
@@ -118,7 +164,7 @@ export function JarPage() {
         await sendTx({ address: TESTUSD, abi: testUsdAbiT, functionName: "approve", args: [JAR, maxUint256] });
       }
       setBusy("Step 2 of 2: turning on auto-save…");
-      await setRule(pct, lock);
+      await setRule(shownPct, lock);
     });
   }
 
@@ -145,36 +191,18 @@ export function JarPage() {
           <p className="text-base text-muted">
             Every time someone in your crew pays you, we move a little into your jar automatically. Money from fakes is never touched.
           </p>
-          <div>
-            <div className="mb-1.5 text-sm font-extrabold text-muted">How much to save from each payment?</div>
-            <div className="grid grid-cols-3 gap-2">
-              {[500, 1000, 2000].map((b) => (
-                <button key={b} className="chip chip-btn justify-center" aria-pressed={pct === b} onClick={() => setPct(b)}>{b / 100}%</button>
-              ))}
-            </div>
-          </div>
-          {!locked && (
-            <div>
-              <label htmlFor="lock" className="mb-1.5 block text-sm font-extrabold text-muted">SafeLock <span className="font-semibold">(optional)</span></label>
-              <input id="lock" type="date" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} className="field" />
-              <p className="mt-1 text-xs text-muted">Pick a date and you can&apos;t take money out until then. Handy if you&apos;d be tempted.</p>
-            </div>
-          )}
+          <Pcts value={shownPct} onPick={setPicked} />
+          {lockField}
           <button className="btn btn-orange shimmer w-full" disabled={!!busy} onClick={turnOn}>{busy ?? "Turn on auto-save"}</button>
         </div>
       ) : (
-        <div className="space-y-3">
-          <div className="sticker-flat tint-ok flex items-center justify-between gap-2 p-3">
-            <div className="text-base font-extrabold">Auto-save is on · {(jar.bps ?? 0) / 100}%</div>
+        <div className="sticker-flat tint-ok space-y-3 p-3">
+          <div className="text-base font-extrabold">Auto-save is on · {(jar.bps ?? 0) / 100}%</div>
+          <Pcts value={shownPct} onPick={setPicked} disabled={!!busy} />
+          {lockField}
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn btn-orange btn-sm" disabled={!!busy || !changed} onClick={update}>{busy === "Updating…" ? "…" : "Update"}</button>
             <button className="btn btn-sm" disabled={!!busy} onClick={() => run("Turning off…", async () => { await setRule(0, jar.lockUntil); })}>{busy === "Turning off…" ? "…" : "Turn off"}</button>
-          </div>
-          <div>
-            <div className="mb-1.5 text-sm font-extrabold text-muted">Change how much</div>
-            <div className="grid grid-cols-3 gap-2">
-              {[500, 1000, 2000].map((b) => (
-                <button key={b} className="chip chip-btn justify-center" aria-pressed={jar.bps === b} disabled={!!busy} onClick={() => run("Saving…", async () => { await setRule(b, jar.lockUntil); })}>{b / 100}%</button>
-              ))}
-            </div>
           </div>
         </div>
       )}

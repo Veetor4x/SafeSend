@@ -83,7 +83,7 @@ export function HomeTab({
 }: {
   onSend: () => void; onReceive: () => void; onPick: (p: Person) => void; onProof: (a: string) => void; onPeople: () => void;
 }) {
-  const { owner, balance, people, contactsLoading, flags, stopped, activity, activityLoading, canGoBack, lookFurtherBack } = useData();
+  const { owner, balance, people, contactsLoading, flags, stopped, activity, activityLoading, canGoBack, lookFurtherBack, removed } = useData();
   const qc = useQueryClient();
   const [minting, setMinting] = useState(false);
   const [mintErr, setMintErr] = useState<string>();
@@ -114,6 +114,15 @@ export function HomeTab({
       setMinting(false);
     }
   }
+
+  // payments with contacts you removed stay out of Recent (they remain on the public record)
+  const visible = useMemo(() => {
+    const crew = new Set(people.map((p) => p.address.toLowerCase()));
+    return activity.filter((a) => {
+      const other = (a.from.toLowerCase() === owner.toLowerCase() ? a.to : a.from).toLowerCase();
+      return !(removed.has(other) && !crew.has(other));
+    });
+  }, [activity, removed, people, owner]);
 
   const who = (a: string) => {
     const l = a.toLowerCase();
@@ -172,11 +181,11 @@ export function HomeTab({
 
       <section>
         <h2 className="mb-2 font-display text-[21px] font-extrabold leading-tight">Recent</h2>
-        {activity.length === 0 ? (
+        {visible.length === 0 ? (
           <div className="sticker-flat p-4 text-center text-muted">{activityLoading ? "Looking for recent payments…" : "Nothing yet. Payments will show up here."}</div>
         ) : (
           <ul className="space-y-2.5">
-            {activity.slice(0, 8).map((a, i) => {
+            {visible.slice(0, 8).map((a, i) => {
               const out = a.from.toLowerCase() === owner.toLowerCase();
               const other = who(out ? a.to : a.from);
               const minted = !out && /^0x0{40}$/.test(a.from);
@@ -197,7 +206,7 @@ export function HomeTab({
             })}
           </ul>
         )}
-        {canGoBack && activity.length > 0 && (
+        {canGoBack && visible.length > 0 && (
           <button className="btn btn-sm mt-4 w-full" disabled={activityLoading} onClick={lookFurtherBack}>{activityLoading ? "Looking…" : "Look further back"}</button>
         )}
       </section>
