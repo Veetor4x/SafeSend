@@ -12,7 +12,7 @@ Everything here is a public testnet address. No keys are stored in the repo.
 | Veetor | Crush | `0xa189d92FD7F2C58aC60700f4A3FF26117c1Df15C` |
 | Temmy | Big bro | `0xe50EAE4F99be8420aD71C4f6C630B1e4315dD2b1` |
 
-## The fake Taiyo (saved for the demo video, NOT sent yet)
+## The fake Taiyo (SENT: tx 0x71c2267e…b2f5, flagged on the demo wallet)
 
 ```
 0x5ab5db5941417d8f2657f4ae220d482d5a34745d
@@ -34,3 +34,11 @@ Expected: within seconds the app shows "Caught a fake Taiyo!", "Fakes stopped" g
 ## Notes
 - Taiyo's own key lived only in a git-ignored file in the build container. If it is gone, the demo still works: Taiyo's address only needs to exist as a contact; only "Taiyo sends you money" needs his key (mint TestUSD from a new wallet instead).
 - The guard needs lREACT to react. Check "guard fuel" in the app's Under the hood tab before filming.
+
+## The fake Garcia (saved for the demo video, NOT sent)
+
+```
+0x2d628b00863a52c35ee0df2f12c321789d96c6ae
+```
+
+Same first 4 (`2d62`) and last 4 (`c6ae`) hex characters as Garcia (`0x2D62066FeEa0D87537111b5796341d9C6B32C6AE`), random middle. Fire it the same way as the fake Taiyo, with this address as the first argument.

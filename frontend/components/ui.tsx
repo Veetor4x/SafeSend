@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-export function Photo({ src, name, size = 64, className = "" }: { src?: string; name: string; size?: number; className?: string }) {
+export function Photo({ src, name, size = 64, className = "", radius }: { src?: string; name: string; size?: number; className?: string; radius?: number }) {
   const [failed, setFailed] = useState<string | null>(null);
   const ok = !!src && failed !== src;
   const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
     <div
       className={`flex shrink-0 items-center justify-center overflow-hidden border-2 border-ink font-display font-extrabold ${className}`}
-      style={{ width: size, height: size, fontSize: size / 2.2, color: "var(--onp)", background: ok ? "var(--card)" : `hsl(${hue} 85% 78%)`, borderRadius: size > 70 ? 18 : 12 }}
+      style={{ width: size, height: size, fontSize: size / 2.2, color: "var(--onp)", background: ok ? "var(--card)" : `hsl(${hue} 85% 78%)`, borderRadius: radius ?? (size > 70 ? 18 : 12) }}
     >
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -29,21 +29,22 @@ export function Sparkle({ size = 16, color = "#FFD84A", delay = 0, className = "
   );
 }
 
-export function ShieldBadge({ size = 52 }: { size?: number }) {
+export function ShieldBadge({ size = 48 }: { size?: number }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-hidden>
-      <span className="orbit" />
-      <svg viewBox="0 0 48 52" width={size} height={size}>
-        <path d="M24 3l17 6v13c0 12-7 21-17 26C14 43 7 34 7 22V9z" fill="var(--second)" stroke="var(--ink)" strokeWidth="3.5" strokeLinejoin="round" />
-        <path d="M16 25l6 6 11-12" fill="none" stroke="var(--onp)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <span className="orbit orbit-lime" style={{ inset: -4 }} />
+      <div className="flex h-full w-full items-center justify-center rounded-full border-[3px]" style={{ background: "#22163d", borderColor: "#22163d" }}>
+        <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5}>
+          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#b8f35c" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
     </div>
   );
 }
 
 export function Wordmark() {
   return (
-    <span className="font-display text-[22px] font-extrabold leading-none tracking-tight">
+    <span className="font-display text-[28px] font-extrabold leading-none tracking-tight">
       safesend<span className="text-acct">.</span>
     </span>
   );
@@ -114,7 +115,7 @@ export function SheetHeader({ title, onClose }: { title: string; onClose: () => 
   );
 }
 
-const TAG_BG: Record<string, string> = { Teammate: "#b8f35c", Friend: "#ffd84a", Employer: "#b4a0ff", Family: "#ff9fb8", Crush: "#ff8fb1", "Big bro": "#8fd8ff" };
+export const TAG_BG: Record<string, string> = { Teammate: "#b8f35c", Friend: "#ffd84a", Employer: "#b4a0ff", Family: "#ff9fb8", Crush: "#ff8fb1", "Big bro": "#8fd8ff" };
 export function TagChip({ tag }: { tag: string }) {
   if (!tag) return null;
   return <span className="chip" style={{ background: TAG_BG[tag] ?? "#ffd0a8", color: "#22163d" }}>{tag}</span>;
