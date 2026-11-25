@@ -105,8 +105,8 @@ export function HomeTab({
       </section>
 
       <div className="pop grid grid-cols-2 gap-4" style={{ ["--i" as string]: 2 }}>
-        <button className="btn btn-orange shimmer !min-h-[60px] !text-xl" onClick={onSend}>Send</button>
-        <button className="btn !min-h-[60px] !text-xl" onClick={onReceive}>Receive</button>
+        <button className="btn btn-orange shimmer !min-h-[48px] !text-xl" onClick={onSend}>Send</button>
+        <button className="btn !min-h-[48px] !text-xl" onClick={onReceive}>Receive</button>
       </div>
 
       {bal === 0 && !claimed && (

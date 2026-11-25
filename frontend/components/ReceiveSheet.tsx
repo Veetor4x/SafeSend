@@ -33,9 +33,9 @@ export function ReceiveSheet({ onClose }: { onClose: () => void }) {
       <div className="sticker mx-auto w-fit p-3">
         {qr ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={qr} alt="QR code of your wallet address" width={240} height={240} className="block h-60 w-60 rounded-xl" />
+          <img src={qr} alt="QR code of your wallet address" width={216} height={216} className="block h-[216px] w-[216px] rounded-xl" />
         ) : (
-          <div className="h-60 w-60" />
+          <div className="h-[216px] w-[216px]" />
         )}
       </div>
       <div className="text-center font-display text-2xl font-extrabold">{short(owner)}</div>

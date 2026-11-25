@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { useBalance, useReadContract, useReadContracts } from "wagmi";
+import { useEffect, useState } from "react";
+import { useBalance, usePublicClient, useReadContract, useReadContracts } from "wagmi";
 import { useQueryClient } from "@tanstack/react-query";
-import { formatUnits, isAddress, parseEther, parseUnits, type Address } from "viem";
+import { formatEther, formatUnits, isAddress, parseEther, parseUnits, type Address } from "viem";
+import { CHAIN } from "@/lib/config";
+import { ethUsd } from "@/lib/price";
 import { REGISTRY, registryAbiT, SAFESEND, safeSendAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS } from "@/lib/contracts";
 import { errMessage } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
@@ -78,6 +80,44 @@ export function SendFlow({
       return a.length >= 12 ? a : a + k;
     });
   }
+
+  // ----- real fee estimate (gas x current gas price), shown on the review step -----
+  const client = usePublicClient({ chainId: CHAIN.id });
+  const [fee, setFee] = useState<{ eth: number; usd?: number } | "none" | null>(null);
+  const needApproveNow = asset === "TUSD" && parsed !== null && ((allowance as bigint | undefined) ?? 0n) < parsed;
+  useEffect(() => {
+    if (step !== "review" || !client || !person || parsed === null) return;
+    let stop = false;
+    (async () => {
+      try {
+        const price = await client.getGasPrice();
+        let gas = 0n;
+        if (needApproveNow) {
+          gas += await client.estimateContractGas({ address: TESTUSD, abi: testUsdAbiT, functionName: "approve", args: [SAFESEND, parsed], account: owner });
+          gas += 110_000n; // the send itself can't be simulated until the approval is mined: typical cost
+        } else if (asset === "ETH") {
+          gas += await client.estimateContractGas({ address: SAFESEND, abi: safeSendAbiT, functionName: "sendNative", args: [person.address], value: parsed, account: owner });
+        } else {
+          gas += await client.estimateContractGas({ address: SAFESEND, abi: safeSendAbiT, functionName: "send", args: [TESTUSD, person.address, parsed], account: owner });
+        }
+        const eth = Number(formatEther(gas * price));
+        const usdPrice = await ethUsd();
+        if (!stop) setFee({ eth, usd: usdPrice ? eth * usdPrice : undefined });
+      } catch {
+        if (!stop) setFee("none");
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [step, client, person, parsed, needApproveNow, asset, owner]);
+  const feeText = (() => {
+    if (fee === null) return "Fee: estimating…";
+    if (fee === "none") return "Fee: a tiny amount (estimate unavailable)";
+    const eth = Number(fee.eth.toPrecision(2)).toFixed(10).replace(/0+$/, "").replace(/\.$/, "");
+    const usd = fee.usd === undefined ? "" : ` (≈ $${fee.usd < 0.1 ? fee.usd.toFixed(3) : fee.usd.toFixed(2)})`;
+    return `Fee: ${eth} ETH${usd}`;
+  })();
 
   // ----- step a: who -----
   const [v, setV] = useState("");
@@ -230,20 +270,20 @@ export function SendFlow({
               <label htmlFor="note" className="mb-1.5 block text-sm font-extrabold text-muted">What&apos;s it for? <span className="font-semibold">(optional)</span></label>
               <input id="note" className="field" placeholder="Add a note (stays on this phone)" value={note} maxLength={60} onChange={(e) => setNote(e.target.value)} />
             </div>
-            <button className="btn btn-orange w-full !min-h-[58px]" disabled={parsed === null || tooMuch} onClick={() => go("review")}>Review</button>
+            <button className="btn btn-orange w-full !min-h-[48px]" disabled={parsed === null || tooMuch} onClick={() => go("review")}>Review</button>
           </>
         )}
 
         {step === "review" && person && (
           <>
             <div className="sticker space-y-3 p-5 text-center">
-              <div className="flex justify-center"><Photo src={person.photo} name={person.name} size={84} /></div>
+              <div className="flex justify-center"><Photo src={person.photo} name={person.name} size={64} /></div>
               <div className="font-display text-2xl font-extrabold">{person.name}</div>
               <div className="flex justify-center"><TagChip tag={person.tag} /></div>
               <div className="font-display text-5xl font-extrabold">{shown}</div>
               {note.trim() && <p className="text-base text-muted">For: {note.trim()}</p>}
               <div className="text-base font-extrabold text-moneyin">Verified ✓ safe to send</div>
-              <div className="text-xs text-muted">Fee: less than a cent</div>
+              <div className="text-xs text-muted">{feeText}</div>
             </div>
             {err && (
               <div className="sticker-flat tint-bad space-y-2 p-4" role="alert">
@@ -252,13 +292,13 @@ export function SendFlow({
                 <p className="text-sm text-muted">Nothing was taken from you.</p>
               </div>
             )}
-            <button className="btn btn-orange shimmer w-full !min-h-[60px] !text-xl" onClick={send}>{err ? "Try again" : `Send ${shown}`}</button>
+            <button className="btn btn-orange shimmer w-full !min-h-[48px] !text-xl" onClick={send}>{err ? "Try again" : `Send ${shown}`}</button>
           </>
         )}
 
         {step === "sending" && person && (
           <div className="space-y-5 py-4 text-center">
-            <div className="bob flex justify-center"><Photo src={person.photo} name={person.name} size={96} /></div>
+            <div className="bob flex justify-center"><Photo src={person.photo} name={person.name} size={72} /></div>
             <div className="font-display text-2xl font-extrabold">Sending to {person.name}…</div>
             <div aria-hidden>{[0, 1, 2].map((k) => <span key={k} className="dot" style={{ ["--k" as string]: k }} />)}</div>
             <ul className="space-y-2 text-left">

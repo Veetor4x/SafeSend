@@ -4,7 +4,7 @@
 
 Built for the **Reactive Omni Buildathon** (track: "Set It and Forget It"). Testnet only: Base Sepolia (origin and destination) and Reactive Lasna (the reactive contract).
 
-- Live app: https://safesend-veetor4x.vercel.app (open it in the **Rabby Wallet** in-app browser on a phone, or a desktop wallet extension)
+- Live app: https://getsafesend.vercel.app (the older https://safesend-veetor4x.vercel.app still works; open it in the **Rabby Wallet** in-app browser on a phone, or a desktop wallet extension)
 - Status: working end to end on testnet. The repository is private until submission.
 
 ## The problem: address poisoning
@@ -70,20 +70,22 @@ SafeSend is an anti-scam address book with two layers:
 | SafeSend | Base Sepolia | [`0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E`](https://sepolia.basescan.org/address/0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E) |
 | TestUSD (mock) | Base Sepolia | [`0x65E8044a1cf1735930A55f99dAB10ccF75df9f28`](https://sepolia.basescan.org/address/0x65E8044a1cf1735930A55f99dAB10ccF75df9f28) |
 | PoisonToken (mock) | Base Sepolia | [`0xf408331A5f1c4D57565b2f262cfC546bF0EE6877`](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877) |
-| ContactProfiles (photo book) | Base Sepolia | [`0x1497e32b78e183D0343150EFf36e1785a0eAEFb6`](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code) |
+| ContactProfilesV2 (photo book with names) | Base Sepolia | [`0xf5EA4dA7D438A7804e6e9C31213B27383cd6aDEe`](https://sepolia.basescan.org/address/0xf5EA4dA7D438A7804e6e9C31213B27383cd6aDEe#code) |
+| ContactProfiles v1 (replaced) | Base Sepolia | [`0x1497e32b78e183D0343150EFf36e1785a0eAEFb6`](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code) |
 | PoisonGuardReactive | Reactive Lasna (5318007) | [`0xB627ed34419055DF5Eba71930a4250CcF40ba818`](https://lasna.reactscan.net/address/0xB627ed34419055DF5Eba71930a4250CcF40ba818) |
 
 Base Sepolia callback proxy: `0x476F44b11F5C942c58f4c8E3d0300E5710743585`. Lasna system contract: `0x8888888888888888888888888888888888888888`. Addresses and ABIs are also in [`shared/`](shared/).
 
 ### Verified on Basescan
 
-Source code is verified for all 5 Base Sepolia contracts:
+Source code is verified for all 6 Base Sepolia contracts:
 
 - [ContactRegistry code](https://sepolia.basescan.org/address/0x42D0f96E8FC5e3252D5BEb1Dc475A8955816b6Fc#code)
 - [SafeSend code](https://sepolia.basescan.org/address/0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E#code)
 - [TestUSD code](https://sepolia.basescan.org/address/0x65E8044a1cf1735930A55f99dAB10ccF75df9f28#code)
 - [PoisonToken code](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877#code)
-- [ContactProfiles code](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code)
+- [ContactProfiles v1 code](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code)
+- [ContactProfilesV2 code](https://sepolia.basescan.org/address/0xf5EA4dA7D438A7804e6e9C31213B27383cd6aDEe#code)
 
 ## Proof: full loops on-chain
 
@@ -157,8 +159,14 @@ No environment variables are required. Deploying on Vercel: see [`frontend/READM
 - **Lasna transactions need a real priority fee.** Lasna transactions with a 1 to 2 wei tip sat unmined for about 35 minutes; a 1 gwei tip mined within seconds.
 - Testnet only and unaudited.
 
-## What's next
+## Limits & what's next
 
+**Honest limits**
+- **The block applies when you send through SafeSend.** SafeSend refuses to pay a flagged address, but nothing stops you from sending to it from another wallet or app.
+- **Flags are public on-chain.** Anyone can read `AddressFlagged` on the registry. That means other wallets and apps could read the same flags and warn their users too. We have not built that integration yet.
+- Everything on this list under "Known limits" above still applies. Testnet only, unaudited.
+
+**What's next**
 - **Multi-chain support:** pick a chain first, then send its native coin or a stablecoin, powered by Reactive's multi-chain subscriptions (one guard watching many chains at once). Not built yet.
 - A second origin chain (Unichain Sepolia) for the same Reactive contract.
 - Exercise the DUST rule on testnet and expose its settings in the app.

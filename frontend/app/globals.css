@@ -170,3 +170,36 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .story-scan { animation: scan 2s ease-in-out infinite; }
 .story-shake { animation: shake .5s ease .2s both; }
 .story-flag { animation: flag-up .6s var(--pop-ease) .3s both; }
+
+
+/* ---------- compact sizing for phones (scales the whole UI down ~15-20%) ---------- */
+html { font-size: 14px; }
+body { font-size: 15px; line-height: 1.4; }
+.text-xs { font-size: 12px; line-height: 1.35; }
+.text-sm { font-size: 13px; line-height: 1.4; }
+.text-base { font-size: 15px; line-height: 1.4; }
+.text-lg { font-size: 16px; line-height: 1.35; }
+.text-xl { font-size: 18px; line-height: 1.25; }
+.text-2xl { font-size: 20px; line-height: 1.2; }
+[role="dialog"] h2.text-2xl { font-size: 24px; }
+.text-3xl { font-size: 24px; line-height: 1.15; }
+.text-4xl { font-size: 28px; line-height: 1.1; }
+.text-5xl { font-size: 48px; line-height: 1.05; }
+.text-\[3\.6rem\] { font-size: 44px; }
+.text-\[3\.4rem\] { font-size: 48px; }
+.text-\[2\.6rem\] { font-size: 32px; }
+.text-\[1\.7rem\] { font-size: 24px; }
+.p-5 { padding: 14px; }
+.p-4 { padding: 12px; }
+.sticker { border-radius: 18px; }
+.sticker-flat { border-radius: 16px; }
+.btn { min-height: 48px; font-size: 1rem; padding: 0 18px; }
+.btn-sm { min-height: 44px; font-size: .92rem; padding: 0 14px; }
+.field { min-height: 48px; font-size: 15px; border-radius: 16px; }
+.key { min-height: 52px; font-size: 1.45rem; border-radius: 16px; }
+/* rem-based touch targets stay >= 44px even with the smaller root size */
+.min-h-11 { min-height: 44px; }
+.min-w-11 { min-width: 44px; }
+.h-11 { height: 44px; }
+.w-11 { width: 44px; }
+.min-h-12 { min-height: 48px; }

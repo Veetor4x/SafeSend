@@ -15,7 +15,7 @@ export function ConnectButton() {
   }, []);
   return (
     <div className="flex flex-col items-center gap-3">
-      <button className="btn btn-orange shimmer w-full max-w-xs !min-h-[60px] !text-xl" disabled={isPending || !injected} onClick={() => injected && connect({ connector: injected, chainId: CHAIN.id })}>
+      <button className="btn btn-orange shimmer w-full max-w-xs !min-h-[48px] !text-xl" disabled={isPending || !injected} onClick={() => injected && connect({ connector: injected, chainId: CHAIN.id })}>
         {isPending ? "Connecting…" : "Connect wallet"}
       </button>
       {!hasWallet && (
