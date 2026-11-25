@@ -7,7 +7,6 @@ import { JAR, jarAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS } from "@/lib/contrac
 import { errMessage, timeAgo, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
 import { useData } from "@/hooks/useData";
-import { Sparkle } from "./ui";
 
 const usd = (v: bigint | undefined) => (v === undefined ? 0 : Number(formatUnits(v, TUSD_DECIMALS)));
 const money = (n: number) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -75,21 +74,8 @@ export function JarArt({ level, drop, size = 96, coins = 0 }: { level: number; d
 
 const levelOf = (dollars: number) => 1 - 1 / (1 + dollars / 5);
 
-export function JarPill({ onOpen }: { onOpen: () => void }) {
-  const { jar, jarDrop } = useData();
-  const saved = usd(jar.saved);
-  return (
-    <button onClick={onOpen} aria-label="Open Piggy Jar" className="relative inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-ink bg-card pl-1.5 pr-3 text-[13px] font-extrabold shadow-[2px_2px_0_var(--shade)] transition-transform active:scale-95">
-      <span key={`j${jarDrop}`} className={jarDrop > 0 ? "wiggle-once inline-flex" : "inline-flex"}><JarArt level={levelOf(saved)} drop={0} size={18} /></span>
-      <span>Jar {jar.saved === undefined ? "…" : money(saved)}</span>
-      <span aria-hidden className="text-muted">›</span>
-      {jarDrop > 0 && <Sparkle key={`s${jarDrop}`} size={12} className="absolute -right-1 -top-1.5" />}
-    </button>
-  );
-}
-
-export function JarPage({ onClose }: { onClose: () => void }) {
-  const { owner, jar, jarDrop, nameFor, refresh } = useData();
+export function JarPage() {
+  const { jar, jarDrop, nameFor, refresh } = useData();
   const qc = useQueryClient();
   const [pct, setPct] = useState(1000);
   const [date, setDate] = useState("");
@@ -145,12 +131,8 @@ export function JarPage({ onClose }: { onClose: () => void }) {
   const tooMuch = parsed !== null && parsed > (jar.saved ?? 0n);
 
   return (
-    <div className="slide-r fixed inset-0 z-50 overflow-y-auto bg-lilac" role="dialog" aria-modal="true" aria-label="Piggy Jar">
-     <div className="mx-auto w-full max-w-[420px] space-y-3 px-4 pb-10 pt-4">
-      <div className="flex items-center gap-2">
-        <button onClick={onClose} aria-label="Back" className="btn btn-sm !min-w-11 !px-0 text-lg">←</button>
-        <h1 className="text-2xl">Piggy Jar</h1>
-      </div>
+    <div className="space-y-3">
+      <h1 className="pop pt-1 text-4xl">Piggy Jar</h1>
       <div className="flex flex-col items-center gap-1 py-1 text-center">
         <JarArt level={levelOf(saved)} drop={jarDrop} size={150} coins={Math.ceil(saved / 0.5)} />
         <div className="text-xs font-extrabold text-muted">Saved so far</div>
@@ -238,8 +220,6 @@ export function JarPage({ onClose }: { onClose: () => void }) {
           </ul>
         )}
       </div>
-      <p className="text-xs text-muted">Owner address: {owner.slice(0, 6)}…{owner.slice(-4)}</p>
-     </div>
     </div>
   );
 }

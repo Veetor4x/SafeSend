@@ -3,65 +3,87 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatUnits, parseUnits, type Address } from "viem";
-import { REGISTRY, registryAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS, type Flag } from "@/lib/contracts";
-import { errMessage, timeAgo, txUrl } from "@/lib/utils";
+import { JAR, REGISTRY, registryAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS, type Flag } from "@/lib/contracts";
+import { errMessage, short, timeAgo, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
 import { useData, type Person } from "@/hooks/useData";
 import { getNotes } from "@/lib/notes";
-import { JarPill } from "./Jar";
-import { Photo, ShieldBadge, Sparkle, Ticker } from "./ui";
+import { Photo, ShieldBadge, Sparkle, TAG_BG, Ticker } from "./ui";
 
-/** Small crew card: 72px photo, name, tag. Tap to pay, tiny pencil to edit. */
-export function CrewCard({ p, onSend, onEdit }: { p: Person; onSend: (p: Person) => void; onEdit: (p: Person) => void }) {
+const ROT = [-5, 3, -2];
+const TAPE = ["", "tape-b", "tape-c"];
+
+/** Polaroid from the approved mockup: white card, soft shadow, washi tape, photo 84px, name + pastel tag. */
+export function Pola({ p, i, onSend, onEdit }: { p: Person; i: number; onSend: (p: Person) => void; onEdit?: (p: Person) => void }) {
   return (
-    <div className="relative w-[96px] shrink-0 snap-start">
-      <button
-        onClick={() => onSend(p)} aria-label={`Send to ${p.name}`}
-        className="flex w-full flex-col items-center gap-1 rounded-[14px] border-2 border-ink bg-card p-1.5 pb-2 shadow-[2px_2px_0_var(--shade)] transition-transform active:scale-95"
-      >
-        <Photo src={p.photo} name={p.name} size={72} />
-        <span className="w-full truncate text-center text-[13px] font-extrabold leading-tight">{p.name}</span>
-        <span className="min-h-[14px] text-[10px] font-extrabold leading-none text-muted">{p.tag}</span>
-      </button>
-      <button
-        onClick={() => onEdit(p)} aria-label={`Edit ${p.name}`}
-        className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink bg-[#ffd84a] active:scale-90"
-      >
-        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#fff" stroke="#22163d" strokeWidth="2.4" strokeLinejoin="round" /></svg>
-      </button>
+    <div className="pop relative" style={{ ["--i" as string]: i + 3 }}>
+      <div className="bob" style={{ ["--rot" as string]: `${ROT[i % 3]}deg`, ["--i" as string]: i }}>
+        <div className={`pola ${TAPE[i % 3]}`}>
+          <button onClick={() => onSend(p)} aria-label={`Send to ${p.name}`} className="block w-full text-center transition-transform active:scale-95">
+            <Photo src={p.photo} name={p.name} size={84} radius={10} className="mx-auto !border-0" />
+            <div className="mt-1.5 truncate font-display text-[15px] font-extrabold leading-tight" style={{ color: "#22163d" }}>{p.name}</div>
+            <div className="mt-1 min-h-[18px]">
+              {p.tag && <span className="inline-block rounded-full px-2 py-[2px] text-[11px] font-extrabold" style={{ background: TAG_BG[p.tag] ?? "#ffd0a8", color: "#22163d" }}>{p.tag}</span>}
+            </div>
+          </button>
+          {onEdit && (
+            <button
+              onClick={() => onEdit(p)} aria-label={`Edit ${p.name}`}
+              className="absolute -right-2 -top-3 flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-[#ffd84a] active:scale-90"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#fff" stroke="#22163d" strokeWidth="2.4" strokeLinejoin="round" /></svg>
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
+/** "12 min ago", "2 h ago", "Yesterday 4:10 PM", or a short date. */
+function whenText(ts: number): string {
+  const now = Date.now();
+  const d = new Date(ts * 1000);
+  const diff = Math.max(0, now - d.getTime());
+  if (diff < 60_000) return "just now";
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} min ago`;
+  if (diff < 86_400_000 && d.getDate() === new Date(now).getDate()) return `${Math.floor(diff / 3_600_000)} h ago`;
+  const clock = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const y = new Date(now - 86_400_000);
+  if (d.toDateString() === y.toDateString()) return `Yesterday ${clock}`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} h ago`;
+  return `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${clock}`;
+}
+
 function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void }) {
-  const { twinOf, radar } = useData();
-  const n = radar.count(flag.address);
+  const { twinOf } = useData();
   const twin = twinOf(flag.address);
   return (
-    <section className="pop sticker alert-card relative overflow-hidden p-3" style={{ ["--i" as string]: 2 }} role="alert">
-      <Sparkle className="absolute right-3 top-2" size={14} />
+    <section className="pop relative overflow-hidden rounded-[22px] p-4" style={{ ["--i" as string]: 2, background: "#22163d", color: "#fff" }} role="alert">
+      <Sparkle className="absolute right-4 top-3" size={16} />
+      <Sparkle className="absolute bottom-3 right-12" size={12} delay={700} color="#fff" />
       <div className="flex items-center gap-3">
-        <svg width="36" height="36" viewBox="0 0 52 52" className="shrink-0 wiggle" aria-hidden>
-          <path d="M16 3h20l13 13v20L36 49H16L3 36V16z" fill="#ff5d5d" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
-          <rect x="14" y="22" width="24" height="8" rx="2" fill="#fff" />
-        </svg>
-        <div>
-          <div className="font-display text-[16px] font-extrabold leading-tight">Caught a fake {twin?.name ?? "address"}!</div>
-          <p className="alert-muted mt-0.5 text-[12px]">It can&apos;t trick you into paying.{n > 1 ? ` It tried to trick ${n} wallets.` : ""}</p>
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border-2 border-white" style={{ background: "#ff5d5d", transform: "rotate(-8deg)" }} aria-hidden>
+          <span className="block h-[7px] w-6 rounded-sm bg-white" />
         </div>
-        <button className="btn btn-lime btn-sm ml-auto shrink-0" onClick={() => onProof(flag.address)}>Proof</button>
+        <div className="min-w-0">
+          <div className="font-display text-[17px] font-extrabold leading-tight" style={{ color: "#fff" }}>Caught a fake {twin?.name ?? "address"}!</div>
+          <p className="mt-0.5 text-[13px]" style={{ color: "rgba(255,255,255,.82)" }}>
+            It can&apos;t trick you into paying.{" "}
+            <button className="font-extrabold underline underline-offset-2" style={{ color: "#b8f35c" }} onClick={() => onProof(flag.address)}>See proof</button>
+          </p>
+        </div>
       </div>
     </section>
   );
 }
 
 export function HomeTab({
-  onSend, onReceive, onAdd, onEdit, onPick, onProof, onPeople, onJar,
+  onSend, onReceive, onPick, onProof, onPeople,
 }: {
-  onSend: () => void; onReceive: () => void; onAdd: () => void; onEdit: (p: Person) => void;
-  onPick: (p: Person) => void; onProof: (a: string) => void; onPeople: () => void; onJar: () => void;
+  onSend: () => void; onReceive: () => void; onPick: (p: Person) => void; onProof: (a: string) => void; onPeople: () => void;
 }) {
-  const { owner, balance, people, contactsLoading, flags, stopped, activity, activityLoading, canGoBack, lookFurtherBack, nameFor, radar } = useData();
+  const { owner, balance, people, contactsLoading, flags, stopped, activity, activityLoading, canGoBack, lookFurtherBack } = useData();
   const qc = useQueryClient();
   const [minting, setMinting] = useState(false);
   const [mintErr, setMintErr] = useState<string>();
@@ -69,6 +91,15 @@ export function HomeTab({
   const ck = `safesend:minted:${owner.toLowerCase()}`;
   const notes = getNotes(owner);
   const claimed = (() => { try { return localStorage.getItem(ck) === "1"; } catch { return false; } })();
+
+  // Home shows exactly three polaroids: Alyx, Taiyo, Garcia (falls back to the first three people).
+  const three = useMemo(() => {
+    const pick = ["alyx", "taiyo", "garcia"].map((n) => people.find((p) => p.name.trim().toLowerCase() === n));
+    const found = pick.filter((p): p is Person => !!p);
+    if (found.length === 3) return found;
+    const rest = people.filter((p) => !found.includes(p));
+    return [...found, ...rest].slice(0, 3);
+  }, [people]);
 
   async function mint() {
     setMinting(true);
@@ -84,30 +115,30 @@ export function HomeTab({
     }
   }
 
+  const who = (a: string) => {
+    const l = a.toLowerCase();
+    const person = people.find((p) => p.address.toLowerCase() === l);
+    if (person) return { name: person.name, photo: person.photo };
+    if (l === JAR.toLowerCase()) return { name: "Piggy Jar", photo: undefined, jar: true };
+    return { name: short(a), photo: undefined, unknown: true };
+  };
+
   return (
-    <div className="space-y-6">
-      <section className="pop space-y-1" style={{ ["--i" as string]: 1 }}>
-        <div className="flex items-center gap-2 text-base font-extrabold text-muted">
-          In your pocket <span className="chip !bg-white !text-xs">practice money</span>
-        </div>
-        <div className="font-display text-[3.6rem] font-extrabold leading-none tracking-tight">
+    <div className="space-y-5">
+      <section className="pop" style={{ ["--i" as string]: 1 }}>
+        <div className="text-[14px] font-extrabold text-muted">In your pocket</div>
+        <div className="font-display font-extrabold leading-none" style={{ fontSize: 58, letterSpacing: -2 }}>
           {bal === undefined ? "$…" : <Ticker value={bal} />}
         </div>
-        <div className="flex items-center gap-2 pt-1 text-base font-extrabold">
-          <Sparkle size={18} />
+        <div className="mt-2 flex items-center gap-2 text-[13px] font-extrabold">
+          <Sparkle size={16} />
           <span>Shield on · {stopped} {stopped === 1 ? "fake" : "fakes"} stopped</span>
         </div>
-        <div className="flex items-center gap-2 pt-1.5">
-          <JarPill onOpen={onJar} />
-        </div>
-        {radar.ready && radar.total > 0 && (
-          <div className="pt-0.5 text-xs text-muted">Scams caught across SafeSend: <b className="text-ink">{radar.total}</b></div>
-        )}
       </section>
 
-      <div className="pop grid grid-cols-2 gap-4" style={{ ["--i" as string]: 2 }}>
-        <button className="btn btn-orange shimmer !min-h-[48px] !text-xl" onClick={onSend}>Send</button>
-        <button className="btn !min-h-[48px] !text-xl" onClick={onReceive}>Receive</button>
+      <div className="pop flex gap-3" style={{ ["--i" as string]: 2 }}>
+        <button className="btn btn-orange shimmer flex-1 !min-h-0 !rounded-[18px] !text-[18px]" style={{ height: 54 }} onClick={onSend}>Send</button>
+        <button className="btn flex-1 !min-h-0 !rounded-[18px] !text-[18px]" style={{ height: 54 }} onClick={onReceive}>Receive</button>
       </div>
 
       {bal === 0 && !claimed && (
@@ -121,46 +152,44 @@ export function HomeTab({
       {flags[0] && <ScamAlert flag={flags[0]} onProof={onProof} />}
 
       <section>
-        <div className="mb-2 flex items-end justify-between">
-          <h2 className="text-2xl">Your crew</h2>
-          <div className="flex items-center gap-3">
-            {people.length > 4 && <button className="min-h-9 text-[13px] font-extrabold text-acct underline underline-offset-2" onClick={onPeople}>See all</button>}
-            <button className="min-h-9 font-display text-[15px] font-extrabold text-acct underline underline-offset-2" onClick={onAdd}>+ Add</button>
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="font-display text-[21px] font-extrabold leading-tight">Your crew</h2>
+            <p className="text-[12px] text-muted">People you send to and get paid by most</p>
           </div>
+          <button className="min-h-9 pt-0.5 text-[13px] font-extrabold text-acct underline underline-offset-2" onClick={onPeople}>See more</button>
         </div>
         {contactsLoading ? (
-          <p className="text-muted">Loading your people…</p>
+          <p className="mt-4 text-muted">Loading your people…</p>
         ) : people.length === 0 ? (
-          <div className="sticker-flat p-5 text-center text-muted">No favourites yet. Add a friend to pay them safely.</div>
+          <div className="sticker-flat mt-3 p-4 text-center text-muted">No favourites yet. Open People to add a friend.</div>
         ) : (
-          <div className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-2 pt-2 [scrollbar-width:none]">
-            {people.map((p) => <CrewCard key={p.address} p={p} onSend={onPick} onEdit={onEdit} />)}
+          <div className="mt-5 flex justify-between px-0.5">
+            {three.map((p, i) => <Pola key={p.address} p={p} i={i} onSend={onPick} />)}
           </div>
         )}
       </section>
 
       <section>
-        <h2 className="mb-3 text-2xl">Recent</h2>
+        <h2 className="mb-2 font-display text-[21px] font-extrabold leading-tight">Recent</h2>
         {activity.length === 0 ? (
           <div className="sticker-flat p-4 text-center text-muted">{activityLoading ? "Looking for recent payments…" : "Nothing yet. Payments will show up here."}</div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {activity.slice(0, 8).map((a, i) => {
               const out = a.from.toLowerCase() === owner.toLowerCase();
-              const other = out ? a.to : a.from;
+              const other = who(out ? a.to : a.from);
               const minted = !out && /^0x0{40}$/.test(a.from);
-              const nm = nameFor(other);
-              const person = people.find((p) => p.address.toLowerCase() === other.toLowerCase());
               const amt = Number(formatUnits(BigInt(a.value), TUSD_DECIMALS));
-              const text = minted ? "Test money added" : out ? `You sent ${nm ?? "someone"}` : `${nm ?? "Someone"} sent you`;
+              const text = minted ? "Test money added" : "jar" in other ? "You saved to Piggy Jar" : out ? `You sent ${other.name}` : `${other.name} sent you`;
               return (
-                <li key={`${a.hash}${i}`} className="pop sticker-flat flex items-center gap-3 p-3" style={{ ["--i" as string]: i + 4 }}>
-                  <Photo src={person?.photo} name={minted ? "✦" : (nm ?? "?")} size={46} />
+                <li key={`${a.hash}${i}`} className="pop flex items-center gap-3 rounded-[16px] bg-card p-2.5 shadow-[0_2px_8px_rgba(34,22,61,.12)]" style={{ ["--i" as string]: i + 4 }}>
+                  <Photo src={other.photo} name={minted ? "✦" : "jar" in other ? "🫙" : "unknown" in other ? "?" : other.name} size={34} radius={17} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-base font-extrabold">{text}</div>
-                    <div className="text-xs text-muted">{[a.ts ? timeAgo(a.ts) : "", notes[a.hash.toLowerCase()]].filter(Boolean).join(" · ")}</div>
+                    <div className="truncate text-[14px] font-extrabold">{text}</div>
+                    <div className="text-[11px] font-semibold text-muted">{[a.ts ? whenText(a.ts) : "", notes[a.hash.toLowerCase()]].filter(Boolean).join(" · ")}</div>
                   </div>
-                  <a href={txUrl(a.hash)} target="_blank" rel="noreferrer" aria-label="See receipt" className={`font-display text-xl font-extrabold ${out ? "text-ink" : "text-moneyin"}`}>
+                  <a href={txUrl(a.hash)} target="_blank" rel="noreferrer" aria-label="See receipt" className={`font-display text-[16px] font-extrabold ${out ? "text-ink" : "text-moneyin"}`}>
                     {out ? "−" : "+"}${amt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </a>
                 </li>
@@ -190,8 +219,8 @@ export function PeopleTab({ onAdd, onEdit, onPick }: { onAdd: () => void; onEdit
       {list.length === 0 ? (
         <div className="sticker-flat p-5 text-center text-muted">{people.length === 0 ? "No favourites yet." : "Nobody matches that."}</div>
       ) : (
-        <div className="grid grid-cols-3 gap-2.5 pt-2">
-          {list.map((p) => <div key={p.address} className="flex justify-center"><CrewCard p={p} onSend={onPick} onEdit={onEdit} /></div>)}
+        <div className="grid grid-cols-3 justify-items-center gap-x-2 gap-y-8 pt-4">
+          {list.map((p, i) => <Pola key={p.address} p={p} i={i} onSend={onPick} onEdit={onEdit} />)}
         </div>
       )}
     </div>
