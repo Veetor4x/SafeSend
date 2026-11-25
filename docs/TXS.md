@@ -119,3 +119,17 @@ Origin event -> reactive contract -> callback for the judges: steps **5 -> 6 -> 
 | Fund PoisonGuardReactive (0.18 lREACT, plain transfer) | Lasna | [0x2c9f347e…1be2](https://lasna.reactscan.net/tx/0x2c9f347e391191ca606a97b7eea31f747fccb88e07737d783b69d0d77abb1be2) |
 
 Balances after: PoisonGuardReactive 0.2303 lREACT (debt 0), deployer 0.0198 lREACT and 0.0032 ETH on Base, registry 0.0002 ETH.
+
+## Rehearsal loop (2026-11-25, phone watching)
+
+Victim/owner = deployer wallet `0xd7a193Ae8a09b5BDc7E0888AFa51C20759bd9E68`. Friend (Emma) `0x1f23f4AA41283979087790965cCeADFCbe31C941`, lookalike `0x1F23D3A2a3220920dCB4e8FD1dc610788314C941`.
+
+| Step | Chain | Tx |
+|---|---|---|
+| `addContact(friend)` | Base Sepolia | [0x90b0bc8b…f700](https://sepolia.basescan.org/tx/0x90b0bc8b4100695515d84d6e9be71e6041eda47b269abe70cae7c9e12d42f700) |
+| React to `ContactAdded` (`ContactMirrored`) | Lasna | [0x5ed471a0…4541](https://lasna.reactscan.net/tx/0x5ed471a0e4cf99a59fc8cfb45ff64dcc5c90dbe994b7d942f7322ff080ba4541) |
+| `PoisonToken.poison(lookalike -> victim, 1)` | Base Sepolia | [0x4a46bb1b…8450](https://sepolia.basescan.org/tx/0x4a46bb1b1c9f07f43a746b7cd2033107682ea19642d04d592e48dca7d4e08450) |
+| React to the forged `Transfer` (`FlagRequested`) | Lasna | [0xa3888d5b…15a7](https://lasna.reactscan.net/tx/0xa3888d5bcb73fb0db20b3a933387b252f15b1058ae9ff378aa78d47676d715a7) |
+| Callback `flagAddress` (`AddressFlagged`) | Base Sepolia | [0xe60b8dcc…5430](https://sepolia.basescan.org/tx/0xe60b8dcc3e853439ad841751fdf5cc87992b8faa54d555dc414f377034ff5430) |
+
+Timing: poison block ts 1795588960 -> Lasna react block ts 1795588959 (chain clocks differ by ~1 s) -> callback block ts 1795588961, so about 1 s on-chain; about 5 s wall clock from send until `isFlagged` was true. lREACT used for the 3 txs (ContactAdded react, Transfer react, callback billing): 0.2303 -> 0.1971.

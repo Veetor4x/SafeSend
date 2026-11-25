@@ -21,7 +21,14 @@ export async function sendTx(
   if (pc && account) {
     try {
       const est = await pc.estimateContractGas({ ...p, account } as never);
-      gas = (est * 125n) / 100n;
+      // Advanced switch (footer): send the bare minimal request and let the wallet fill gas itself.
+      let walletGas = false;
+      try {
+        walletGas = localStorage.getItem("safesend:walletGas") === "1";
+      } catch {
+        /* ignore */
+      }
+      gas = walletGas ? undefined : (est * 125n) / 100n;
     } catch (e) {
       if ((e as { walk?: (f: (x: unknown) => boolean) => unknown }).walk?.((x) => x instanceof ContractFunctionRevertedError)) throw e;
       // transient RPC problem: let the wallet estimate instead

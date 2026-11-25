@@ -1,4 +1,5 @@
 import { addresses, BASESCAN, REACTSCAN } from "@/lib/contracts";
+import { AdvancedToggle } from "./AdvancedToggle";
 
 const ROWS: { name: string; addr: string; chain: "base" | "lasna"; note: string }[] = [
   { name: "ContactRegistry", addr: addresses.ContactRegistry, chain: "base", note: "Your address book + scam flags" },
@@ -49,6 +50,7 @@ export function Footer() {
           ))}
         </ul>
       </div>
+      <AdvancedToggle />
       <p className="pb-6 text-xs text-zinc-500">Testnet demo built for the Reactive Omni Buildathon. Never use real funds.</p>
     </footer>
   );
