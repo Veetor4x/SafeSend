@@ -51,7 +51,6 @@ export function SendFlow({
   const { data: allowance } = useReadContract({ address: TESTUSD, abi: testUsdAbiT, functionName: "allowance", args: [owner, SAFESEND] });
   const bal = asset === "ETH" ? (eth?.value ?? 0n) : ((tusd as bigint | undefined) ?? 0n);
   const dec = asset === "ETH" ? 18 : TUSD_DECIMALS;
-  const sym = asset === "ETH" ? "Ξ" : "$";
   const norm = amount.endsWith(".") ? amount.slice(0, -1) : amount;
   let parsed: bigint | null = null;
   try {
@@ -61,7 +60,7 @@ export function SendFlow({
   }
   const tooMuch = parsed !== null && parsed > bal;
   const haveText = asset === "ETH" ? `${Number(formatUnits(bal, 18)).toFixed(4)} ETH` : `$${Number(formatUnits(bal, TUSD_DECIMALS)).toFixed(2)}`;
-  const shown = `${sym}${amount || "0"}`;
+  const shown = asset === "ETH" ? `${amount || "0"} ETH` : `$${amount || "0"}`;
   const chips = asset === "ETH" ? ["0.001", "0.005", "0.01"] : ["1", "5", "10"];
   const maxStr = (() => {
     if (asset === "TUSD") return trimNum(formatUnits(bal, TUSD_DECIMALS));
@@ -207,7 +206,7 @@ export function SendFlow({
               <div className="min-w-0 flex-1"><div className="truncate font-display text-xl font-extrabold">To {person.name}</div><TagChip tag={person.tag} /></div>
               <div className="flex gap-1">
                 {(["TUSD", "ETH"] as const).map((x) => (
-                  <button key={x} className="chip chip-btn !px-3" aria-pressed={asset === x} onClick={() => { setAsset(x); setAmount(""); }}>{x === "TUSD" ? "$" : "Ξ"}</button>
+                  <button key={x} className="chip chip-btn" aria-pressed={asset === x} onClick={() => { setAsset(x); setAmount(""); }}>{x === "TUSD" ? "Dollars" : "ETH"}</button>
                 ))}
               </div>
             </div>
@@ -218,7 +217,7 @@ export function SendFlow({
             </div>
             <div className="flex justify-center gap-2">
               {chips.map((c) => (
-                <button key={c} className="chip chip-btn" disabled={Number(c) * 10 ** dec > Number(bal)} onClick={() => setAmount(c)}>{sym}{c}</button>
+                <button key={c} className="chip chip-btn !px-3 whitespace-nowrap" disabled={Number(c) * 10 ** dec > Number(bal)} onClick={() => setAmount(c)}>{asset === "ETH" ? `${c} ETH` : `$${c}`}</button>
               ))}
               <button className="chip chip-btn" disabled={bal === 0n} onClick={() => setAmount(maxStr)}>Max</button>
             </div>
@@ -227,7 +226,10 @@ export function SendFlow({
                 <button key={k} className="key" aria-label={k === "⌫" ? "Delete" : k} onClick={() => press(k)}>{k}</button>
               ))}
             </div>
-            <input className="field" placeholder="What's it for? (optional, stays on this phone)" value={note} maxLength={60} aria-label="What's it for?" onChange={(e) => setNote(e.target.value)} />
+            <div>
+              <label htmlFor="note" className="mb-1.5 block text-sm font-extrabold text-muted">What&apos;s it for? <span className="font-semibold">(optional)</span></label>
+              <input id="note" className="field" placeholder="Add a note (stays on this phone)" value={note} maxLength={60} onChange={(e) => setNote(e.target.value)} />
+            </div>
             <button className="btn btn-orange w-full !min-h-[58px]" disabled={parsed === null || tooMuch} onClick={() => go("review")}>Review</button>
           </>
         )}
@@ -241,7 +243,7 @@ export function SendFlow({
               <div className="font-display text-5xl font-extrabold">{shown}</div>
               {note.trim() && <p className="text-base text-muted">For: {note.trim()}</p>}
               <div className="text-base font-extrabold text-moneyin">Verified ✓ safe to send</div>
-              <div className="text-xs text-muted">Network fee: a fraction of a cent</div>
+              <div className="text-xs text-muted">Fee: less than a cent</div>
             </div>
             {err && (
               <div className="sticker-flat tint-bad space-y-2 p-4" role="alert">

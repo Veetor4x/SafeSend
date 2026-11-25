@@ -114,7 +114,7 @@ export function SheetHeader({ title, onClose }: { title: string; onClose: () => 
   );
 }
 
-const TAG_BG: Record<string, string> = { Teammate: "#b8f35c", Friend: "#ffd84a", Employer: "#b4a0ff", Family: "#ff9fb8" };
+const TAG_BG: Record<string, string> = { Teammate: "#b8f35c", Friend: "#ffd84a", Employer: "#b4a0ff", Family: "#ff9fb8", Crush: "#ff8fb1", "Big bro": "#8fd8ff" };
 export function TagChip({ tag }: { tag: string }) {
   if (!tag) return null;
   return <span className="chip" style={{ background: TAG_BG[tag] ?? "#ffd0a8", color: "#22163d" }}>{tag}</span>;

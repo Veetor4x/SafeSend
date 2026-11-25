@@ -157,8 +157,9 @@ No environment variables are required. Deploying on Vercel: see [`frontend/READM
 - **Lasna transactions need a real priority fee.** Lasna transactions with a 1 to 2 wei tip sat unmined for about 35 minutes; a 1 gwei tip mined within seconds.
 - Testnet only and unaudited.
 
-## Future plans
+## What's next
 
+- **Multi-chain support:** pick a chain first, then send its native coin or a stablecoin, powered by Reactive's multi-chain subscriptions (one guard watching many chains at once). Not built yet.
 - A second origin chain (Unichain Sepolia) for the same Reactive contract.
 - Exercise the DUST rule on testnet and expose its settings in the app.
 - Re-flag after unflag, and per-owner match length.

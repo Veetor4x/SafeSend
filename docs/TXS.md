@@ -166,3 +166,19 @@ Deploy tx: [0x5fa1c645…e1fe](https://sepolia.basescan.org/tx/0x5fa1c6455701b2d
 People: Alyx `0x7CCb7eE420Ce9434cc087C5a4CB6EECC4dB0be16`, Taiyo `0x5aB5f221b49dbE4819Bab22a41BFFb658297745d`, Garcia `0x2D62066FeEa0D87537111b5796341d9C6B32C6AE`.
 lREACT: guard went 0.18535 -> 0.11246 (used 0.0729, under the approved 0.08). Removing the old Emma/Friend contacts would cost a react each, so they stay and sort last.
 Taiyo's key and a ready-made lookalike of Taiyo for the demo video are in the git-ignored `contracts/.env.taiyo` (local to the session's machine, never committed).
+
+
+---
+
+## Crew additions: Veetor (Crush) and Temmy (Big bro)
+
+Fresh addresses, no keys kept. Veetor `0xa189d92FD7F2C58aC60700f4A3FF26117c1Df15C`, Temmy `0xe50EAE4F99be8420aD71C4f6C630B1e4315dD2b1`.
+
+| Step | Tx |
+|---|---|
+| addContact Veetor | [0x080df73f…ae84](https://sepolia.basescan.org/tx/0x080df73fe5e036d9f09b2a3735ccae39c6310302b866f906b58156293c06ae84) |
+| addContact Temmy | [0xf6a36aec…9ef9](https://sepolia.basescan.org/tx/0xf6a36aec947d0d7bc6b943a759a89dab7dba67527a173ad3725d88914c6d9ef9) |
+| setProfile Veetor = Crush | [0xbb8b3133…0be2](https://sepolia.basescan.org/tx/0xbb8b31331ca01740345d6bee402d6c821ec8c387e47f326338ae7753228c0be2) |
+| setProfile Temmy = Big bro | [0xbdfd0809…c0b9](https://sepolia.basescan.org/tx/0xbdfd08092339e152a47b374cc30a7357838665c523320c6bacdd1836f739c0b9) |
+
+lREACT: guard went 0.11246 -> 0.07958 (used 0.0329 for the two contact adds; tags cost no lREACT).
