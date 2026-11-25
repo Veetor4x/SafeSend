@@ -33,7 +33,7 @@ export function SendFlow({
 }: {
   start?: Person; onClose: () => void; onAdd: (address: string) => void; onProof: (address: string) => void; onReceipt: (r: Receipt) => void;
 }) {
-  const { owner, people, flags, twinOf } = useData();
+  const { owner, people, flags, twinOf, radar } = useData();
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>(start ? "amount" : "who");
   const [dir, setDir] = useState<"r" | "l">("r");
@@ -213,11 +213,13 @@ export function SendFlow({
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-dangerbg text-3xl">✋</div>
                 <div className="font-display text-4xl font-extrabold on-alert-danger">BLOCKED</div>
                 <p className="text-base">{twin ? <>This is a fake that copies <b>{twin.name}</b>.</> : <>This address was caught as a scam.</>} It can&apos;t trick you into paying.</p>
+                {radar.count(a) > 0 && <p className="text-sm font-extrabold">This address tried to trick {radar.count(a)} {radar.count(a) === 1 ? "wallet" : "wallets"}.</p>}
                 <button className="btn btn-lime btn-sm" onClick={() => onProof(a)}>{known ? "See proof" : "How we know"}</button>
               </div>
             )}
             {valid && chk && !flagged && !verified && (
               <div className="sticker tint-warn pop space-y-2 p-5 text-center">
+                {radar.count(a) > 0 && <p className="text-base font-extrabold text-danger" role="alert">Careful: this address was caught tricking {radar.count(a)} SafeSend {radar.count(a) === 1 ? "user" : "users"}.</p>}
                 <div className="font-display text-2xl font-extrabold">Not in your crew yet</div>
                 <p className="text-base text-muted">
                   Add them first. safesend. only pays people you&apos;ve added yourself, so a lookalike can&apos;t slip in.

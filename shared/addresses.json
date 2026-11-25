@@ -13,7 +13,8 @@
         "SafeSend",
         "TestUSD",
         "PoisonToken",
-        "ContactProfiles"
+        "ContactProfiles",
+        "SaveJar"
       ],
       "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
       "explorer": "https://sepolia.basescan.org"
@@ -21,11 +22,14 @@
     "lasna": {
       "chainId": 5318007,
       "contracts": [
-        "PoisonGuardReactive"
+        "PoisonGuardReactive",
+        "PiggyJarReactive"
       ],
       "explorer": "https://lasna.reactscan.net"
     }
   },
   "ContactProfiles": "0xf5EA4dA7D438A7804e6e9C31213B27383cd6aDEe",
-  "ContactProfilesV1": "0x1497e32b78e183D0343150EFf36e1785a0eAEFb6"
+  "ContactProfilesV1": "0x1497e32b78e183D0343150EFf36e1785a0eAEFb6",
+  "SaveJar": "0xeD134f49805bb9d00AAf7Cb66f2f7D0187Ec43d7",
+  "PiggyJarReactive": "0x897B39c28C169A8Ee61c924856919b2501124ba2"
 }

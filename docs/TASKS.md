@@ -99,3 +99,5 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - Fee on the review step is real: gas estimate x current gas price (+ USD from CoinGecko when reachable).
 - Compact sizing via root 14px + small CSS overrides; touch targets kept at 44px+.
 - Problem: unlayered `!important` loses to Tailwind's layered `!important`, so button heights set with `!min-h-[..]` had to be edited in the JSX.
+
+- Round B/C: Piggy Jar (SaveJar + PiggyJarReactive, 40 tests, live demo) and Community Scam Radar (frontend only). Guard needs lREACT top-up; deployer needs Base ETH.

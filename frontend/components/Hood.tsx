@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createPublicClient, defineChain, formatEther, http } from "viem";
 import type { Address } from "viem";
 import { addresses, BASESCAN, GITHUB, REACTIVE, REACTSCAN, SITE } from "@/lib/contracts";
-import { LASNA_RPC, LOOP, TESTS } from "@/lib/proof";
+import { JAR_LOOP, LASNA_RPC, LOOP, TESTS } from "@/lib/proof";
 import { timeAgo, txUrl } from "@/lib/utils";
 import { useData } from "@/hooks/useData";
 import { useFlagTx } from "@/hooks/useFlagTx";
@@ -24,6 +24,8 @@ const CONTRACTS: { name: string; line: string; addr: string; chain: "base" | "la
   { name: "ContactRegistry", line: "Your crew list, plus the marks on fake addresses.", addr: addresses.ContactRegistry, chain: "base" },
   { name: "ContactProfilesV2", line: "Your crew's names, photos and tags.", addr: addresses.ContactProfiles, chain: "base" },
   { name: "PoisonGuardReactive", line: "The always-on guard. It lives on Reactive Network.", addr: addresses.PoisonGuardReactive, chain: "lasna" },
+  { name: "SaveJar", line: "Your Piggy Jar. It holds what auto-save sets aside.", addr: addresses.SaveJar, chain: "base" },
+  { name: "PiggyJarReactive", line: "The always-on saver. It moves a little of each payment into your jar.", addr: addresses.PiggyJarReactive, chain: "lasna" },
   { name: "TestUSD", line: "Play money for testing (a labelled mock).", addr: addresses.TestUSD, chain: "base" },
   { name: "PoisonToken", line: "A pretend scam token that makes our demo fake (a labelled mock).", addr: addresses.PoisonToken, chain: "base" },
 ];
@@ -113,7 +115,7 @@ function ProofCard({ address, onClose }: { address: string; onClose: () => void 
 }
 
 export function HoodTab({ proofFor, receipt, onClear }: { proofFor?: string; receipt?: Receipt; onClear: () => void }) {
-  const { people, stopped } = useData();
+  const { people, stopped, radar } = useData();
   const guard = useQuery({
     queryKey: ["guardBalance"], refetchInterval: 30000, retry: 1,
     queryFn: async () => Number(formatEther(await createPublicClient({ chain: lasna, transport: http() }).getBalance({ address: REACTIVE }))),
@@ -146,6 +148,29 @@ export function HoodTab({ proofFor, receipt, onClear }: { proofFor?: string; rec
       </section>
 
       <Story />
+
+      <section className="space-y-3">
+        <h2 className="text-2xl">Automation #2: Piggy Jar</h2>
+        <ol className="space-y-2 text-base">
+          <li className="sticker-flat p-3"><b>1.</b> Someone in your crew pays you on Base.</li>
+          <li className="sticker-flat p-3"><b>2.</b> A second always-on program on Reactive Network sees it and works out your share (5, 10 or 20%).</li>
+          <li className="sticker-flat p-3"><b>3.</b> It tells SaveJar on Base to move that share into your jar, with no tap from you. A SafeLock date can keep it untouchable.</li>
+        </ol>
+        <p className="text-sm text-muted">Payments from fakes or strangers are never saved from.</p>
+        <div className="space-y-2">
+          <Proof href={txUrl(JAR_LOOP.payment)} n="1" label="Taiyo pays" sub="A crew payment lands on Base" />
+          <Proof href={`${REACTSCAN}/tx/${JAR_LOOP.reactive}`} n="2" label="Saver reacts" sub="Reactive Network works out the share" />
+          <Proof href={txUrl(JAR_LOOP.saved)} n="3" label="Saved to jar" sub="The jar receives its share on Base" />
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-2xl">Community Scam Radar</h2>
+        <p className="text-sm text-muted">
+          Every fake the guard catches is marked in public on Base, so SafeSend can read them all and count how many wallets each fake tried to trick.
+          {radar.ready ? <> Seen so far: <b className="text-ink">{radar.total}</b> {radar.total === 1 ? "fake address" : "fake addresses"} (recent history only).</> : null}
+        </p>
+      </section>
 
       <section>
         <h2 className="mb-3 text-2xl">Live right now</h2>
