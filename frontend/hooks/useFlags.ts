@@ -174,5 +174,5 @@ export function useFlags(owner: Address | undefined, onNew: (f: Flag) => void) {
     .map((f) => ({ address: f.address, reason: REASONS[f.reason as 1 | 2] ?? "LOOKALIKE", txHash: f.txHash, flaggedAt: Number(f.flaggedAt) }))
     .sort((a, b) => b.flaggedAt - a.flaggedAt);
 
-  return { flags, loading, refetchStatus: status.refetch };
+  return { flags, stopped: uniq.length, loading, refetchStatus: status.refetch };
 }

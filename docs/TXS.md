@@ -133,3 +133,36 @@ Victim/owner = deployer wallet `0xd7a193Ae8a09b5BDc7E0888AFa51C20759bd9E68`. Fri
 | Callback `flagAddress` (`AddressFlagged`) | Base Sepolia | [0xe60b8dcc…5430](https://sepolia.basescan.org/tx/0xe60b8dcc3e853439ad841751fdf5cc87992b8faa54d555dc414f377034ff5430) |
 
 Timing: poison block ts 1795588960 -> Lasna react block ts 1795588959 (chain clocks differ by ~1 s) -> callback block ts 1795588961, so about 1 s on-chain; about 5 s wall clock from send until `isFlagged` was true. lREACT used for the 3 txs (ContactAdded react, Transfer react, callback billing): 0.2303 -> 0.1971.
+
+
+---
+
+## Sticker Pop redesign: ContactProfiles + demo seeding
+
+`ContactProfiles` (the photo book): `setProfile(contact, avatar, tag)` / `getProfile(owner, contact)` / `getProfiles(owner, contacts[])`, owner-only per `msg.sender`, avatar up to 8192 bytes (URL or `data:` URI), tag up to 24 bytes, event `ProfileSet`. Not watched by the Reactive contract (no lREACT cost). 10 Foundry tests (92 total), 100% coverage on the contract.
+Gas decision: a 4 KB photo costs about 3.04M gas, about 0.00002 ETH at 0.006 gwei, so photos are stored on-chain (browser resizes to 96x96 JPEG, under about 4 KB).
+
+| Contract | Address |
+|---|---|
+| ContactProfiles (Base Sepolia, verified) | [0x1497e32b78e183D0343150EFf36e1785a0eAEFb6](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code) |
+
+Deploy tx: [0x5fa1c645…e1fe](https://sepolia.basescan.org/tx/0x5fa1c6455701b2d3207a3cb8c586350b4a354cc6897ddc659a5b6ac37d7ee1fe)
+
+### Demo seeding (nothing flagged, no poison sent)
+
+| Step | Tx |
+|---|---|
+| Fund Taiyo with 0.00005 ETH | [0x72da5e62…a4d6](https://sepolia.basescan.org/tx/0x72da5e628aed6ffb217719303ce2a2d7e53a8f39eefb2e5ee5dc2305099ba4d6) |
+| Mint 5 TestUSD to Taiyo (not a watched wallet: no react) | [0x7f1bc680…7c22](https://sepolia.basescan.org/tx/0x7f1bc680d363df54389ceeff6aab7de7767097c32b9693e3d8207a3ecacb7c22) |
+| addContact Alyx (react cost 0.0164 lREACT) | [0x48f33d56…5ebb](https://sepolia.basescan.org/tx/0x48f33d560cbdf29c7ecfc344bb100187d857fa6462abdfd49b827a7e21e45ebb) |
+| addContact Taiyo | [0xd68f3a8d…6769](https://sepolia.basescan.org/tx/0xd68f3a8d2b26ea4762af0d5038492c8a529a2a3eba61cc99f201f43dabfc6769) |
+| addContact Garcia (Taiyo + Garcia together: 0.0329 lREACT) | [0x0effcc5e…9117](https://sepolia.basescan.org/tx/0x0effcc5e03be2acecec42a18ea1e8d220a6371a0019e152f2f1e8271f06e9117) |
+| setProfile Alyx = Teammate | [0xfe18ff60…4bd6](https://sepolia.basescan.org/tx/0xfe18ff608abc31b53354925384a5eead29b92daca16c4d5d1efb080b2ae94bd6) |
+| setProfile Taiyo = Friend | [0x1c2105d7…b788](https://sepolia.basescan.org/tx/0x1c2105d759dc6fc97d08bc51e2b1bfe2545825e159a426c133f5669ac742b788) |
+| setProfile Garcia = Employer | [0xa537ee45…aed3](https://sepolia.basescan.org/tx/0xa537ee457f6ed6f7d82d845386560ebcc0bdfd7706d081e372b0eca6dbb8aed3) |
+| Taiyo sends 1 TestUSD to the deployer (react 0.0118 lREACT) | [0x34da5314…2764](https://sepolia.basescan.org/tx/0x34da5314d3b9bb42a011ecf24e36f2cbb4575c9daba4820b769a7c3601922764) |
+| Deployer sends Alyx 2 TestUSD via SafeSend (react about 0.0118 lREACT) | [0x6394527f…c65d](https://sepolia.basescan.org/tx/0x6394527fe54ed99b8a80f78b58ea326ba13dfba5364aaee3cfd0c6ca2e26c65d) |
+
+People: Alyx `0x7CCb7eE420Ce9434cc087C5a4CB6EECC4dB0be16`, Taiyo `0x5aB5f221b49dbE4819Bab22a41BFFb658297745d`, Garcia `0x2D62066FeEa0D87537111b5796341d9C6B32C6AE`.
+lREACT: guard went 0.18535 -> 0.11246 (used 0.0729, under the approved 0.08). Removing the old Emma/Friend contacts would cost a react each, so they stay and sort last.
+Taiyo's key and a ready-made lookalike of Taiyo for the demo video are in the git-ignored `contracts/.env.taiyo` (local to the session's machine, never committed).

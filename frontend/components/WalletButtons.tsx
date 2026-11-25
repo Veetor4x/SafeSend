@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import { useConnect, useSwitchChain } from "wagmi";
 import { CHAIN } from "@/lib/config";
-import { short } from "@/lib/utils";
+import { Wordmark } from "./ui";
 
-const btn = "rounded-xl px-5 py-3 text-base font-semibold transition active:scale-95 disabled:opacity-50";
-
-export function ConnectButton({ big = false }: { big?: boolean }) {
+export function ConnectButton() {
   const { connect, connectors, isPending, error } = useConnect();
   const injected = connectors[0];
   const [hasWallet, setHasWallet] = useState(true);
@@ -16,53 +14,56 @@ export function ConnectButton({ big = false }: { big?: boolean }) {
     setHasWallet("ethereum" in window);
   }, []);
   return (
-    <div className="flex flex-col items-center gap-2">
-      <button
-        className={`${btn} bg-indigo-500 text-white hover:bg-indigo-400 ${big ? "w-full max-w-xs py-4 text-lg" : ""}`}
-        disabled={isPending || !injected}
-        onClick={() => injected && connect({ connector: injected, chainId: CHAIN.id })}
-      >
-        {isPending ? "Connecting…" : "Connect Wallet"}
+    <div className="flex flex-col items-center gap-3">
+      <button className="btn btn-orange shimmer w-full max-w-xs !min-h-[60px] !text-xl" disabled={isPending || !injected} onClick={() => injected && connect({ connector: injected, chainId: CHAIN.id })}>
+        {isPending ? "Connecting…" : "Connect wallet"}
       </button>
       {!hasWallet && (
-        <p className="max-w-xs text-center text-xs text-zinc-400">
-          No wallet found. On a phone, open this page in the Rabby Wallet app&apos;s browser. On desktop, install a wallet extension (Rabby or MetaMask).
+        <p className="max-w-xs text-center text-sm text-muted">
+          No wallet found. On a phone, open this page inside the Rabby Wallet app&apos;s browser. On desktop, install the Rabby or MetaMask extension.
         </p>
       )}
-      {error && <p className="max-w-xs text-center text-xs text-red-400">{error.message.split("\n")[0]}</p>}
+      {error && <p className="max-w-xs text-center text-sm font-extrabold text-danger">{error.message.split("\n")[0]}</p>}
     </div>
   );
 }
 
-export function AccountPill() {
-  const { address } = useAccount();
-  const { disconnect } = useDisconnect();
-  if (!address) return null;
+export function Landing() {
   return (
-    <button
-      onClick={() => disconnect()}
-      title="Disconnect"
-      className="rounded-full bg-white/10 px-3 py-1.5 font-mono text-xs text-zinc-200 hover:bg-white/20"
-    >
-      {short(address)} ✕
-    </button>
+    <section className="flex flex-col items-center gap-7 pt-6 text-center">
+      <div className="pop"><Wordmark /></div>
+      <h1 className="pop text-[2.6rem] leading-[1.05]" style={{ ["--i" as string]: 1 }}>
+        Pay friends,<br />not <span className="text-orange">scammers.</span>
+      </h1>
+      <p className="pop max-w-xs text-lg text-muted" style={{ ["--i" as string]: 2 }}>
+        Tap a friend&apos;s photo to pay them. Copycat addresses get caught and blocked automatically.
+      </p>
+      <div className="pop w-full" style={{ ["--i" as string]: 3 }}><ConnectButton /></div>
+      <div className="pop sticker w-full p-5 text-left" style={{ ["--i" as string]: 4 }}>
+        <h2 className="text-2xl">What&apos;s the trick?</h2>
+        <p className="mt-2 text-base text-muted">
+          Scammers make a wallet that looks the same as your friend&apos;s at the start and end, then send you a tiny payment so it shows in your history. Copy it by mistake and your money is gone.
+        </p>
+        <div className="mt-3 space-y-1.5 rounded-2xl border-[3px] border-ink bg-lilac p-3 font-mono text-xs">
+          <div className="text-moneyin">real: 0xA1b2…7f3c9d…e5F6</div>
+          <div className="text-danger">fake: 0xA1b2…1e8a04…e5F6</div>
+        </div>
+        <p className="mt-3 text-base text-muted">safesend. only pays people <b className="text-ink">you</b> added, and catches the copycats for you.</p>
+      </div>
+    </section>
   );
 }
 
 export function SwitchChainCard() {
   const { switchChain, isPending, error } = useSwitchChain();
   return (
-    <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-5 text-center">
-      <p className="font-semibold text-amber-200">Wrong network</p>
-      <p className="mt-1 text-sm text-amber-100/80">SafeSend runs on Base Sepolia (a test network).</p>
-      <button
-        className={`${btn} mt-4 bg-amber-400 text-black hover:bg-amber-300`}
-        disabled={isPending}
-        onClick={() => switchChain({ chainId: CHAIN.id })}
-      >
+    <div className="sticker space-y-3 bg-[#fff1d6] p-5 text-center">
+      <div className="font-display text-2xl font-extrabold">Wrong network</div>
+      <p className="text-base text-muted">safesend. runs on Base Sepolia, a practice network with fake money.</p>
+      <button className="btn btn-orange" disabled={isPending} onClick={() => switchChain({ chainId: CHAIN.id })}>
         {isPending ? "Check your wallet…" : "Switch to Base Sepolia"}
       </button>
-      {error && <p className="mt-2 text-xs text-red-300">{error.message.split("\n")[0]}</p>}
+      {error && <p className="text-sm font-extrabold text-danger">{error.message.split("\n")[0]}</p>}
     </div>
   );
 }

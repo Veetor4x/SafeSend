@@ -76,3 +76,9 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 
 - Lasna funding transfer got stuck in the mempool for about 35 min: two txs at maxFee 175-200 gwei with a 1-2 wei tip were never included (other users' txs at the same price were stuck too). A replacement with a 1 gwei priority fee (`--priority-gas-price 1000000000 --gas-price 260000000000 --gas-limit 30000`) mined within seconds. Use a real tip on Lasna. A replacement tx must bump BOTH maxFee and tip by 10%+ (`replacement transaction underpriced` otherwise).
 - Only 0.005 ETH of the expected 0.01 faucet ETH arrived, so the lREACT purchase was 0.002 ETH (0.2 lREACT) to keep about 0.003 ETH on Base.
+
+### Sticker Pop redesign
+- Rebuilt /frontend: tokens (lilac/ink/orange/lime), self-hosted Bricolage Grotesque + Nunito via @fontsource, sticker buttons that squish, polaroid favourites, scam alert card, floating dock (Home, People, Shield, Under the hood), spring bottom sheets, balance ticker, shimmer, orbiting shield dot, twinkles, `prefers-reduced-motion` respected. Technical wording lives only in Under the hood.
+- Activity list reads real TestUSD Transfer logs for the owner (200-block `eth_getLogs` windows, cached in localStorage, "Look further back" button).
+- Name edits are device-local (the registry has no rename; changing it on-chain would cost a react). Photo + tag go on-chain via ContactProfiles.
+- Problem: this sandbox blocks dicebear, so default avatars show as initials in screenshots; on a normal network they load.

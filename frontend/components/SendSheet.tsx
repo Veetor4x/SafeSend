@@ -3,15 +3,17 @@
 import { useState } from "react";
 import { useBalance, useReadContract } from "wagmi";
 import { useQueryClient } from "@tanstack/react-query";
-import { formatUnits, parseEther, parseUnits, type Address } from "viem";
-import { SAFESEND, safeSendAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS, type Contact } from "@/lib/contracts";
-import { errMessage, short, txUrl } from "@/lib/utils";
+import { formatUnits, parseEther, parseUnits } from "viem";
+import { SAFESEND, safeSendAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS } from "@/lib/contracts";
+import { errMessage, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
-import { Avatar } from "./Avatar";
+import { useData, type Person } from "@/hooks/useData";
+import { Photo, Sheet, SheetHeader, Sparkle, TagChip } from "./ui";
 
 type Step = { label: string; hash?: string; status: "wallet" | "pending" | "done" | "error"; error?: string };
 
-export function SendSheet({ owner, contact, onClose }: { owner: Address; contact: Contact; onClose: () => void }) {
+export function SendSheet({ person, onClose }: { person: Person; onClose: () => void }) {
+  const { owner } = useData();
   const qc = useQueryClient();
   const [asset, setAsset] = useState<"TUSD" | "ETH">("TUSD");
   const [amount, setAmount] = useState("");
@@ -30,8 +32,6 @@ export function SendSheet({ owner, contact, onClose }: { owner: Address; contact
   }
   const bal = asset === "ETH" ? (eth?.value ?? 0n) : ((tusd as bigint | undefined) ?? 0n);
   const tooMuch = parsed !== null && parsed > bal;
-  const fmt = (v: bigint) => (asset === "ETH" ? Number(formatUnits(v, 18)).toFixed(5) : formatUnits(v, TUSD_DECIMALS));
-
   const upd = (i: number, p: Partial<Step>) => setSteps((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
 
   async function go() {
@@ -39,24 +39,21 @@ export function SendSheet({ owner, contact, onClose }: { owner: Address; contact
     setBusy(true);
     const plan: Step[] = [];
     const needApprove = asset === "TUSD" && ((allowance as bigint | undefined) ?? 0n) < parsed;
-    if (needApprove) plan.push({ label: "Allow SafeSend to move your TestUSD", status: "wallet" });
-    plan.push({ label: `Send to ${contact.label}`, status: needApprove ? "pending" : "wallet" });
+    if (needApprove) plan.push({ label: "Okay the payment (one-time)", status: "wallet" });
+    plan.push({ label: `Pay ${person.name}`, status: needApprove ? "pending" : "wallet" });
     setSteps(plan);
     let i = 0;
     try {
       if (needApprove) {
-        await sendTx(
-          { address: TESTUSD, abi: testUsdAbiT, functionName: "approve", args: [SAFESEND, parsed] },
-          (h) => upd(0, { hash: h, status: "pending" }),
-        );
+        await sendTx({ address: TESTUSD, abi: testUsdAbiT, functionName: "approve", args: [SAFESEND, parsed] }, (h) => upd(0, { hash: h, status: "pending" }));
         upd(0, { status: "done" });
         i = 1;
         upd(1, { status: "wallet" });
       }
       const call =
         asset === "ETH"
-          ? { address: SAFESEND, abi: safeSendAbiT, functionName: "sendNative", args: [contact.address], value: parsed }
-          : { address: SAFESEND, abi: safeSendAbiT, functionName: "send", args: [TESTUSD, contact.address, parsed] };
+          ? { address: SAFESEND, abi: safeSendAbiT, functionName: "sendNative", args: [person.address], value: parsed }
+          : { address: SAFESEND, abi: safeSendAbiT, functionName: "send", args: [TESTUSD, person.address, parsed] };
       await sendTx(call, (h) => upd(i, { hash: h, status: "pending" }));
       upd(i, { status: "done" });
       await qc.invalidateQueries();
@@ -66,73 +63,73 @@ export function SendSheet({ owner, contact, onClose }: { owner: Address; contact
       setBusy(false);
     }
   }
-
   const finished = steps.length > 0 && steps[steps.length - 1].status === "done";
+  const label = asset === "ETH" ? `Send ${amount || "0"} ETH` : `Send $${amount || "0"}`;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 sm:items-center" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-3xl bg-zinc-900 p-5 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-3">
-          <Avatar src={contact.avatarURI} label={contact.label} size={56} />
-          <div className="flex-1">
-            <div className="text-lg font-bold">Send to {contact.label}</div>
-            <div className="font-mono text-xs text-zinc-400">{short(contact.address)}</div>
+    <Sheet label={`Send to ${person.name}`} onClose={onClose}>
+      <SheetHeader title="Send" onClose={onClose} />
+      <div className="flex items-center gap-4">
+        <Photo src={person.photo} name={person.name} size={84} />
+        <div className="min-w-0">
+          <div className="font-display text-2xl font-extrabold leading-tight">{person.name}</div>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <TagChip tag={person.tag} />
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-2xl text-zinc-400">×</button>
+          <div className="mt-1.5 text-sm font-extrabold text-moneyin">✓ Verified favourite · safe to send</div>
         </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          {(["TUSD", "ETH"] as const).map((a) => (
-            <button
-              key={a}
-              disabled={busy}
-              onClick={() => setAsset(a)}
-              className={`rounded-xl py-3 font-semibold ${asset === a ? "bg-indigo-500 text-white" : "bg-white/10 text-zinc-300"}`}
-            >
-              {a === "TUSD" ? "TestUSD" : "ETH"}
-            </button>
-          ))}
-        </div>
-
-        <div>
-          <input
-            inputMode="decimal"
-            placeholder="Amount"
-            value={amount}
-            disabled={busy}
-            onChange={(e) => setAmount(e.target.value.replace(",", "."))}
-            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-4 text-2xl outline-none focus:border-indigo-400"
-          />
-          <p className="mt-1 text-xs text-zinc-400">Balance: {fmt(bal)} {asset === "ETH" ? "ETH" : "TestUSD"}</p>
-          {tooMuch && <p className="text-xs text-red-400">Not enough balance.</p>}
-        </div>
-
-        {!finished && (
-          <button disabled={busy || parsed === null || tooMuch} onClick={go} className="w-full rounded-xl bg-emerald-500 py-4 text-lg font-bold text-black disabled:opacity-40">
-            {busy ? "Working…" : "Send"}
-          </button>
-        )}
-
-        <ul className="space-y-2">
-          {steps.map((s, k) => (
-            <li key={k} className={`rounded-xl p-3 text-sm ${s.status === "error" ? "bg-red-500/15 text-red-200" : s.status === "done" ? "bg-emerald-500/15 text-emerald-200" : "bg-white/5 text-zinc-300"}`}>
-              <div className="font-semibold">
-                {s.status === "done" ? "✓ " : s.status === "error" ? "✗ " : "… "}
-                {s.label}
-                {s.status === "wallet" && " (confirm in wallet)"}
-                {s.status === "pending" && " (waiting for network)"}
-              </div>
-              {s.error && <div className="mt-1">{s.error}</div>}
-              {s.hash && (
-                <a className="mt-1 block text-xs underline" target="_blank" rel="noreferrer" href={txUrl(s.hash)}>
-                  View on Basescan
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-        {finished && <button onClick={onClose} className="w-full rounded-xl bg-white/10 py-3 font-semibold">Done</button>}
       </div>
-    </div>
+
+      {finished ? (
+        <div className="sticker pop space-y-2 bg-lime p-5 text-center">
+          <div className="flex justify-center gap-2"><Sparkle size={22} /><Sparkle size={16} delay={400} color="#fff" /><Sparkle size={22} delay={800} /></div>
+          <div className="font-display text-3xl font-extrabold">Sent!</div>
+          <p className="text-base">{asset === "ETH" ? `${amount} ETH` : `$${amount}`} is on its way to {person.name}.</p>
+          <button className="btn btn-ink mt-2 w-full" onClick={onClose}>Done</button>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            {(["TUSD", "ETH"] as const).map((a) => (
+              <button key={a} className="chip chip-btn justify-center" aria-pressed={asset === a} disabled={busy} onClick={() => setAsset(a)}>
+                {a === "TUSD" ? "$ Test USD" : "Ξ Test ETH"}
+              </button>
+            ))}
+          </div>
+          <div>
+            <div className="sticker-flat flex items-center gap-2 px-4" style={{ minHeight: 84 }}>
+              <span className="font-display text-4xl font-extrabold text-muted">{asset === "ETH" ? "Ξ" : "$"}</span>
+              <input
+                inputMode="decimal" placeholder="0" value={amount} disabled={busy} aria-label="Amount"
+                onChange={(e) => setAmount(e.target.value.replace(",", "."))}
+                className="w-full bg-transparent font-display text-5xl font-extrabold outline-none placeholder:text-ink/25"
+              />
+            </div>
+            <p className="mt-1.5 text-sm text-muted">
+              You have {asset === "ETH" ? Number(formatUnits(bal, 18)).toFixed(4) : `$${Number(formatUnits(bal, TUSD_DECIMALS)).toFixed(2)}`}
+            </p>
+            {tooMuch && <p className="text-sm font-extrabold text-danger">Not enough in your pocket.</p>}
+          </div>
+          <button className="btn btn-orange shimmer w-full !min-h-[60px] !text-xl" disabled={busy || parsed === null || tooMuch} onClick={go}>
+            {busy ? "Working…" : label}
+          </button>
+        </>
+      )}
+
+      <ul className="space-y-2">
+        {steps.map((s, k) => (
+          <li key={k} className={`sticker-flat p-3 text-sm ${s.status === "error" ? "!bg-danger/25" : s.status === "done" ? "!bg-lime/50" : ""}`}>
+            <div className="font-extrabold">
+              {s.status === "done" ? "✓ " : s.status === "error" ? "✗ " : "… "}
+              {s.label}
+              {s.status === "wallet" && " · confirm in your wallet"}
+              {s.status === "pending" && " · almost there"}
+            </div>
+            {s.error && <div className="mt-1 font-semibold">{s.error}</div>}
+            {s.hash && <a className="mt-1 block text-xs underline" target="_blank" rel="noreferrer" href={txUrl(s.hash)}>See receipt</a>}
+          </li>
+        ))}
+      </ul>
+    </Sheet>
   );
 }
