@@ -29,15 +29,14 @@ export function Sparkle({ size = 16, color = "#FFD84A", delay = 0, className = "
   );
 }
 
-export function ShieldBadge({ size = 48 }: { size?: number }) {
+export function ShieldBadge({ size = 52 }: { size?: number }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-hidden>
-      <span className="orbit orbit-lime" style={{ inset: -4 }} />
-      <div className="flex h-full w-full items-center justify-center rounded-full border-[3px]" style={{ background: "#22163d", borderColor: "#22163d" }}>
-        <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5}>
-          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#b8f35c" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </div>
+      <span className="orbit" style={{ inset: -4 }} />
+      <svg viewBox="0 0 48 52" width={size} height={size}>
+        <path d="M24 3l17 6v13c0 12-7 21-17 26C14 43 7 34 7 22V9z" fill="var(--second)" stroke="var(--ink)" strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M16 25l6 6 11-12" fill="none" stroke="var(--onp)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </div>
   );
 }
