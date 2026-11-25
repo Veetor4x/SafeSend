@@ -3,12 +3,14 @@
 import { useState } from "react";
 import type { Address } from "viem";
 import { DataProvider, type Person } from "@/hooks/useData";
+import { short } from "@/lib/utils";
 import { HomeTab, PeopleTab, ShieldTab } from "./Tabs";
 import { HoodTab } from "./Hood";
-import { SendSheet } from "./SendSheet";
+import { SendFlow, type Receipt } from "./SendFlow";
 import { ReceiveSheet } from "./ReceiveSheet";
 import { ProfileSheet, type ProfileMode } from "./ProfileSheet";
-import { PickSheet } from "./PickSheet";
+import { SettingsSheet } from "./SettingsSheet";
+import { ShieldBadge, Wordmark } from "./ui";
 
 type Tab = "home" | "people" | "shield" | "hood";
 
@@ -29,9 +31,9 @@ function Dock({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
           return (
             <button
               key={t} onClick={() => setTab(t)} aria-label={LABEL[t]} aria-current={on ? "page" : undefined}
-              className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border-[3px] px-1 transition-transform active:scale-95 ${on ? "border-ink bg-lime" : "border-transparent"}`}
+              className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border-[3px] px-1 transition-transform active:scale-95 ${on ? "border-ink bg-lime on-pastel" : "border-transparent"}`}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22163d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[t]}</svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[t]}</svg>
               <span className="text-[10px] font-extrabold leading-none">{t === "hood" ? "Hood" : LABEL[t]}</span>
             </button>
           );
@@ -43,50 +45,69 @@ function Dock({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 
 export function Shell({ owner }: { owner: Address }) {
   const [tab, setTab] = useState<Tab>("home");
-  const [pick, setPick] = useState(false);
+  const [flow, setFlow] = useState<{ start?: Person }>();
   const [receive, setReceive] = useState(false);
-  const [sendTo, setSendTo] = useState<Person>();
+  const [settings, setSettings] = useState(false);
   const [profile, setProfile] = useState<ProfileMode>();
   const [proofFor, setProofFor] = useState<string>();
+  const [receipt, setReceipt] = useState<Receipt>();
 
-  const openProof = (a: string) => {
-    setPick(false);
-    setProofFor(a);
+  const toHood = () => {
+    setFlow(undefined);
     setTab("hood");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  const openProof = (a: string) => { setReceipt(undefined); setProofFor(a); toHood(); };
+  const openReceipt = (r: Receipt) => { setProofFor(undefined); setReceipt(r); toHood(); };
   const go = (t: Tab) => {
     setTab(t);
-    if (t !== "hood") setProofFor(undefined);
+    if (t !== "hood") { setProofFor(undefined); setReceipt(undefined); }
     window.scrollTo({ top: 0 });
   };
+  const edit = (p: Person) => setProfile({ kind: "edit", person: p });
 
   return (
     <DataProvider owner={owner}>
       <main className="mx-auto w-full max-w-[460px] px-4 pb-32 pt-5">
-        {tab === "home" && (
-          <HomeTab
-            onSend={() => setPick(true)} onReceive={() => setReceive(true)}
-            onAdd={() => setProfile({ kind: "add" })} onEdit={(p) => setProfile({ kind: "edit", person: p })}
-            onPick={setSendTo} onProof={openProof} onPeople={() => go("people")}
-          />
-        )}
-        {tab === "people" && <PeopleTab onAdd={() => setProfile({ kind: "add" })} onEdit={(p) => setProfile({ kind: "edit", person: p })} onPick={setSendTo} />}
-        {tab === "shield" && <ShieldTab onProof={openProof} />}
-        {tab === "hood" && <HoodTab proofFor={proofFor} onCloseProof={() => setProofFor(undefined)} />}
+        <header className="mb-5 flex items-center justify-between">
+          <Wordmark />
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSettings(true)} aria-label="Settings"
+              className="min-h-11 rounded-full border-[3px] border-ink bg-card px-3 font-mono text-xs font-extrabold transition-transform active:scale-95"
+            >
+              {short(owner)}
+            </button>
+            <ShieldBadge size={40} />
+          </div>
+        </header>
+        <div key={tab} className="tab-in">
+          {tab === "home" && (
+            <HomeTab
+              onSend={() => setFlow({})} onReceive={() => setReceive(true)}
+              onAdd={() => setProfile({ kind: "add" })} onEdit={edit}
+              onPick={(p) => setFlow({ start: p })} onProof={openProof} onPeople={() => go("people")}
+            />
+          )}
+          {tab === "people" && <PeopleTab onAdd={() => setProfile({ kind: "add" })} onEdit={edit} onPick={(p) => setFlow({ start: p })} />}
+          {tab === "shield" && <ShieldTab onProof={openProof} />}
+          {tab === "hood" && <HoodTab proofFor={proofFor} receipt={receipt} onClear={() => { setProofFor(undefined); setReceipt(undefined); }} />}
+        </div>
       </main>
       <Dock tab={tab} setTab={go} />
 
-      {pick && (
-        <PickSheet
-          onClose={() => setPick(false)}
-          onPick={(p) => { setPick(false); setSendTo(p); }}
-          onAdd={(a) => { setPick(false); setProfile({ kind: "add", prefill: a }); }}
+      {flow && (
+        <SendFlow
+          key={flow.start?.address ?? "who"}
+          start={flow.start}
+          onClose={() => setFlow(undefined)}
+          onAdd={(a) => { setFlow(undefined); setProfile({ kind: "add", prefill: a }); }}
           onProof={openProof}
+          onReceipt={openReceipt}
         />
       )}
       {receive && <ReceiveSheet onClose={() => setReceive(false)} />}
-      {sendTo && <SendSheet person={sendTo} onClose={() => setSendTo(undefined)} />}
+      {settings && <SettingsSheet onClose={() => setSettings(false)} />}
       {profile && <ProfileSheet key={profile.kind === "edit" ? profile.person.address : `add-${profile.prefill ?? ""}`} mode={profile} onClose={() => setProfile(undefined)} />}
     </DataProvider>
   );

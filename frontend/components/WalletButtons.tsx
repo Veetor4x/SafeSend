@@ -33,7 +33,7 @@ export function Landing() {
     <section className="flex flex-col items-center gap-7 pt-6 text-center">
       <div className="pop"><Wordmark /></div>
       <h1 className="pop text-[2.6rem] leading-[1.05]" style={{ ["--i" as string]: 1 }}>
-        Pay friends,<br />not <span className="text-orange">scammers.</span>
+        Pay friends,<br />not <span className="text-acct">scammers.</span>
       </h1>
       <p className="pop max-w-xs text-lg text-muted" style={{ ["--i" as string]: 2 }}>
         Tap a friend&apos;s photo to pay them. Copycat addresses get caught and blocked automatically.
@@ -57,7 +57,7 @@ export function Landing() {
 export function SwitchChainCard() {
   const { switchChain, isPending, error } = useSwitchChain();
   return (
-    <div className="sticker space-y-3 bg-[#fff1d6] p-5 text-center">
+    <div className="sticker tint-warn space-y-3 p-5 text-center">
       <div className="font-display text-2xl font-extrabold">Wrong network</div>
       <p className="text-base text-muted">safesend. runs on Base Sepolia, a practice network with fake money.</p>
       <button className="btn btn-orange" disabled={isPending} onClick={() => switchChain({ chainId: CHAIN.id })}>

@@ -111,7 +111,7 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
         </div>
       )}
       {twin && !addrErr && (
-        <div className="sticker-flat !bg-danger/25 p-3 text-sm" role="alert">
+        <div className="sticker-flat tint-bad p-3 text-sm" role="alert">
           <b>⚠️ Careful: this looks just like {twin.name}.</b> It starts and ends the same. That&apos;s a classic scammer trick. Only add it if you&apos;re 100% sure it&apos;s a different real person.
         </div>
       )}
@@ -119,7 +119,7 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
       <div className="flex flex-col items-center gap-3">
         <div className="relative">
           <Photo src={photo} name={name || "?"} size={112} />
-          {processing && <div className="absolute inset-0 flex items-center justify-center rounded-[22px] bg-white/70 font-extrabold">…</div>}
+          {processing && <div className="absolute inset-0 flex items-center justify-center rounded-[22px] bg-card/70 font-extrabold">…</div>}
         </div>
         <div className="grid w-full grid-cols-2 gap-3">
           <button className="btn btn-sm btn-lime" onClick={() => camera.current?.click()} disabled={busy}>📷 Take photo</button>

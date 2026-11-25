@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export function Photo({ src, name, size = 64, className = "" }: { src?: string; name: string; size?: number; className?: string }) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -8,8 +8,8 @@ export function Photo({ src, name, size = 64, className = "" }: { src?: string; 
   const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
     <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden border-[3px] border-ink font-display font-extrabold text-ink ${className}`}
-      style={{ width: size, height: size, fontSize: size / 2.2, background: ok ? "#fff" : `hsl(${hue} 85% 78%)`, borderRadius: size > 70 ? 22 : 16 }}
+      className={`flex shrink-0 items-center justify-center overflow-hidden border-[3px] border-ink font-display font-extrabold ${className}`}
+      style={{ width: size, height: size, fontSize: size / 2.2, color: "var(--onp)", background: ok ? "var(--card)" : `hsl(${hue} 85% 78%)`, borderRadius: size > 70 ? 22 : 16 }}
     >
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -24,7 +24,7 @@ export function Photo({ src, name, size = 64, className = "" }: { src?: string; 
 export function Sparkle({ size = 16, color = "#FFD84A", delay = 0, className = "" }: { size?: number; color?: string; delay?: number; className?: string }) {
   return (
     <svg className={`twinkle ${className}`} style={{ ["--d" as string]: delay }} width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z" fill={color} stroke="#22163d" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z" fill={color} stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -34,8 +34,8 @@ export function ShieldBadge({ size = 52 }: { size?: number }) {
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-hidden>
       <span className="orbit" />
       <svg viewBox="0 0 48 52" width={size} height={size}>
-        <path d="M24 3l17 6v13c0 12-7 21-17 26C14 43 7 34 7 22V9z" fill="#b8f35c" stroke="#22163d" strokeWidth="3.5" strokeLinejoin="round" />
-        <path d="M16 25l6 6 11-12" fill="none" stroke="#22163d" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M24 3l17 6v13c0 12-7 21-17 26C14 43 7 34 7 22V9z" fill="var(--second)" stroke="var(--ink)" strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M16 25l6 6 11-12" fill="none" stroke="var(--onp)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </div>
   );
@@ -44,7 +44,7 @@ export function ShieldBadge({ size = 52 }: { size?: number }) {
 export function Wordmark() {
   return (
     <span className="font-display text-[1.7rem] font-extrabold leading-none tracking-tight">
-      safesend<span className="text-orange">.</span>
+      safesend<span className="text-acct">.</span>
     </span>
   );
 }
@@ -63,7 +63,7 @@ export function Ticker({ value, decimals = 2, prefix = "$" }: { value: number; d
     const a = from.current;
     let raf = 0;
     const step = (t: number) => {
-      const p = Math.min(1, (t - start) / 1000);
+      const p = Math.min(1, (t - start) / 1200);
       const e = 1 - Math.pow(1 - p, 3);
       setShown(a + (value - a) * e);
       if (p < 1) raf = requestAnimationFrame(step);
@@ -92,7 +92,7 @@ export function Sheet({ children, onClose, label }: { children: React.ReactNode;
     };
   }, [onClose]);
   return (
-    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-[rgba(34,22,61,.55)] sm:items-center" onClick={onClose}>
+    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-[rgba(10,6,24,.6)] sm:items-center" onClick={onClose}>
       <div
         role="dialog" aria-modal="true" aria-label={label}
         className="sheet-in max-h-[94vh] w-full max-w-[460px] space-y-4 overflow-y-auto rounded-t-[30px] border-[3px] border-b-0 border-ink bg-sheet p-5 pb-8 sm:rounded-[30px] sm:border-b-[3px]"
@@ -117,7 +117,7 @@ export function SheetHeader({ title, onClose }: { title: string; onClose: () => 
 const TAG_BG: Record<string, string> = { Teammate: "#b8f35c", Friend: "#ffd84a", Employer: "#b4a0ff", Family: "#ff9fb8" };
 export function TagChip({ tag }: { tag: string }) {
   if (!tag) return null;
-  return <span className="chip" style={{ background: TAG_BG[tag] ?? "#ffd0a8" }}>{tag}</span>;
+  return <span className="chip" style={{ background: TAG_BG[tag] ?? "#ffd0a8", color: "#22163d" }}>{tag}</span>;
 }
 
 export const Pencil = () => (
@@ -126,3 +126,28 @@ export const Pencil = () => (
     <path d="M13 7l4 4" stroke="#22163d" strokeWidth="2" />
   </svg>
 );
+
+/** One-shot confetti burst (CSS only). Pieces fly out from the centre and fade. */
+export function Confetti({ pieces = 36 }: { pieces?: number }) {
+  const list = useMemo(
+    () =>
+      Array.from({ length: pieces }, (_, i) => {
+        // deterministic scatter (no Math.random during render)
+        const f = (k: number) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+        const a = (i / pieces) * Math.PI * 2 + f(1) * 0.4;
+        const d = 110 + f(2) * 150;
+        return {
+          x: Math.cos(a) * d, y: Math.sin(a) * d - 60 + f(3) * 90, r: (f(4) - 0.5) * 900,
+          c: ["var(--accent)", "var(--second)", "#ff5d5d", "#ffd84a", "#b4a0ff", "#ffffff"][i % 6], d: f(5) * 0.12,
+        };
+      }),
+    [pieces],
+  );
+  return (
+    <div className="confetti" aria-hidden>
+      {list.map((p, i) => (
+        <i key={i} style={{ ["--x" as string]: `${p.x}px`, ["--y" as string]: `${p.y}px`, ["--r" as string]: `${p.r}deg`, ["--c" as string]: p.c, ["--d" as string]: `${p.d}s` }} />
+      ))}
+    </div>
+  );
+}
