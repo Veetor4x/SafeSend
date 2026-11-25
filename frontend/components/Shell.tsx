@@ -11,6 +11,7 @@ import { ReceiveSheet } from "./ReceiveSheet";
 import { ProfileSheet, type ProfileMode } from "./ProfileSheet";
 import { AccountSheet } from "./AccountSheet";
 import { ThemeSheet } from "./ThemeSheet";
+import { JarSheet } from "./Jar";
 import { ShieldBadge, Wordmark } from "./ui";
 
 type Tab = "home" | "people" | "shield" | "hood";
@@ -50,6 +51,7 @@ export function Shell({ owner }: { owner: Address }) {
   const [receive, setReceive] = useState(false);
   const [account, setAccount] = useState(false);
   const [themes, setThemes] = useState(false);
+  const [jarOpen, setJarOpen] = useState(false);
   const [profile, setProfile] = useState<ProfileMode>();
   const [proofFor, setProofFor] = useState<string>();
   const [receipt, setReceipt] = useState<Receipt>();
@@ -97,7 +99,7 @@ export function Shell({ owner }: { owner: Address }) {
             <HomeTab
               onSend={() => setFlow({})} onReceive={() => setReceive(true)}
               onAdd={() => setProfile({ kind: "add" })} onEdit={edit}
-              onPick={(p) => setFlow({ start: p })} onProof={openProof} onPeople={() => go("people")}
+              onPick={(p) => setFlow({ start: p })} onProof={openProof} onPeople={() => go("people")} onJar={() => setJarOpen(true)}
             />
           )}
           {tab === "people" && <PeopleTab onAdd={() => setProfile({ kind: "add" })} onEdit={edit} onPick={(p) => setFlow({ start: p })} />}
@@ -119,6 +121,7 @@ export function Shell({ owner }: { owner: Address }) {
       )}
       {receive && <ReceiveSheet onClose={() => setReceive(false)} />}
       {account && <AccountSheet onClose={() => setAccount(false)} />}
+      {jarOpen && <JarSheet onClose={() => setJarOpen(false)} />}
       {themes && <ThemeSheet onClose={() => setThemes(false)} />}
       {profile && <ProfileSheet key={profile.kind === "edit" ? profile.person.address : `add-${profile.prefill ?? ""}`} mode={profile} onClose={() => setProfile(undefined)} />}
     </DataProvider>

@@ -164,6 +164,8 @@ No environment variables are required. Deploying on Vercel: see [`frontend/READM
 **Honest limits**
 - **The block applies when you send through SafeSend.** SafeSend refuses to pay a flagged address, but nothing stops you from sending to it from another wallet or app.
 - **Flags are public on-chain.** Anyone can read `AddressFlagged` on the registry. That means other wallets and apps could read the same flags and warn their users too. We have not built that integration yet.
+- **Piggy Jar crew list:** the saver learns contacts added after it was deployed; older ones are backfilled by the owner (`seedCrew`, trusted).
+- **Scam Radar counts** cover recent history only (public RPC log limits) and are cached on your device.
 - Everything on this list under "Known limits" above still applies. Testnet only, unaudited.
 
 **What's next**
@@ -184,3 +186,7 @@ No environment variables are required. Deploying on Vercel: see [`frontend/READM
 ## License
 
 See [`LICENSE`](LICENSE).
+
+## Piggy Jar and Scam Radar
+
+Piggy Jar: `SaveJar` `0xeD134f49805bb9d00AAf7Cb66f2f7D0187Ec43d7` (Base) + `PiggyJarReactive` `0x897B39c28C169A8Ee61c924856919b2501124ba2` (Lasna). Turn on 5/10/20% auto-save of crew payments, with an optional SafeLock date. Proof loop in docs/TXS.md. Scam Radar counts how many wallets each flagged address tried to trick, from public `AddressFlagged` logs.

@@ -202,3 +202,20 @@ lREACT: guard went 0.11246 -> 0.07958 (used 0.0329 for the two contact adds; tag
 | Temmy (Big bro, photo kept) | [0x9921ecad…e6be](https://sepolia.basescan.org/tx/0x9921ecad6042af3c3813a4b3f01da9446e1b57158ac7ba3142186094692de6be) |
 
 No lREACT spent. v1 ContactProfiles `0x1497e32b78e183D0343150EFf36e1785a0eAEFb6` is left in place (replaced in the app by V2).
+
+## Piggy Jar (automation #2) and Scam Radar
+
+- **SaveJar** (Base) `0xeD134f49805bb9d00AAf7Cb66f2f7D0187Ec43d7` (verified), deploy tx [0x0dc4ec8e…6e61](https://sepolia.basescan.org/tx/0x0dc4ec8e), setReactive [0x5863bc6d…a9c2](https://sepolia.basescan.org/tx/0x5863bc6d).
+- **PiggyJarReactive** (Lasna) `0x897B39c28C169A8Ee61c924856919b2501124ba2`, deploy cost 0.1312 lREACT. seedCrew(Taiyo) 0.0051, funded 0.045 lREACT.
+- Demo (rule 10%, Taiyo pays 5 TestUSD, jar saved 0.5):
+
+| Step | Chain | Tx |
+|---|---|---|
+| setRule(10%) | Base | 0x9f903a61…d2a5 |
+| RuleSet react (subscribes to Transfers) | Lasna | [0xfaf33345…cd6edf](https://lasna.reactscan.net/tx/0xfaf33345b863030c9af075dc08ad2c282fd0e3ca87d3406895e7bc6163cd6edf) |
+| Taiyo pays 5 TestUSD | Base | [0x23fdaedc…c5c9](https://sepolia.basescan.org/tx/0x23fdaedcf20de6320d150c3b445a11fbebb5b343f3357121a88159ca0442c5c9) |
+| PiggyJar react | Lasna | [0xf658d54b…adef](https://lasna.reactscan.net/tx/0xf658d54bd9040bfeb6e6d090ee3a333e23f6432ebb1e4326ab22269b9561adef) |
+| autoSave callback (Saved) | Base | [0x98d69bd8…9f28](https://sepolia.basescan.org/tx/0x98d69bd81485eef9e4e390a9129cf716e4ab8d0a7835e9fdc64ea40752229f28) |
+
+lREACT costs: RuleSet react ~0.0141, each auto-save ~0.0132 on PiggyJar plus ~0.0262 on the Guard (the jar's transferFrom is an outgoing Transfer from a watched wallet, so the Guard reacts too). Guard balance after demo ~0.0304, needs a top-up.
+Mocked/limits: crew mirror only learns contacts added after deploy; `seedCrew` is an owner-trusted backfill. Scam Radar reads only recent history (public RPC 200-block log cap), cached on the device. 139 tests.

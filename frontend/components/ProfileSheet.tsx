@@ -16,7 +16,7 @@ const bytes = (s: string) => new TextEncoder().encode(s).length;
 
 /** One sheet for both "Edit a favourite" and "Add a favourite" (photo, tag, name). */
 export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: () => void }) {
-  const { owner, people, twinOf } = useData();
+  const { owner, people, twinOf, radar } = useData();
   const qc = useQueryClient();
   const editing = mode.kind === "edit" ? mode.person : undefined;
   const [addr, setAddr] = useState(mode.kind === "add" ? (mode.prefill ?? "") : "");
@@ -106,6 +106,11 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
             onChange={(e) => setAddr(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false}
           />
           {addrErr && <p className="mt-1.5 text-sm font-extrabold text-danger">{addrErr}</p>}
+        </div>
+      )}
+      {!editing && valid && !addrErr && radar.count(a) > 0 && (
+        <div className="sticker-flat tint-bad p-3 text-sm font-extrabold" role="alert">
+          Careful: this address was caught tricking {radar.count(a)} SafeSend {radar.count(a) === 1 ? "user" : "users"}.
         </div>
       )}
       {twin && !addrErr && (

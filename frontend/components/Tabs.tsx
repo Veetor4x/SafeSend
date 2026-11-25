@@ -8,6 +8,7 @@ import { errMessage, timeAgo, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
 import { useData, type Person } from "@/hooks/useData";
 import { getNotes } from "@/lib/notes";
+import { JarCard } from "./Jar";
 import { Photo, Pencil, ShieldBadge, Sparkle, TagChip, Ticker } from "./ui";
 
 const ROT = [-5, 3, -2];
@@ -38,7 +39,8 @@ export function Polaroid({ p, i, onSend, onEdit }: { p: Person; i: number; onSen
 }
 
 function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void }) {
-  const { twinOf } = useData();
+  const { twinOf, radar } = useData();
+  const n = radar.count(flag.address);
   const twin = twinOf(flag.address);
   return (
     <section className="pop sticker alert-card relative overflow-hidden p-5" style={{ ["--i" as string]: 2 }} role="alert">
@@ -53,6 +55,7 @@ function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void
         <div>
           <div className="font-display text-2xl font-extrabold leading-tight">Caught a fake {twin?.name ?? "address"}!</div>
           <p className="alert-muted mt-1 text-base">It can&apos;t trick you into paying.</p>
+          {n > 1 && <p className="alert-muted mt-1 text-sm font-extrabold">This address tried to trick {n} wallets.</p>}
         </div>
       </div>
       <button className="btn btn-lime btn-sm mt-4" onClick={() => onProof(flag.address)}>See proof</button>
@@ -61,12 +64,12 @@ function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void
 }
 
 export function HomeTab({
-  onSend, onReceive, onAdd, onEdit, onPick, onProof, onPeople,
+  onSend, onReceive, onAdd, onEdit, onPick, onProof, onPeople, onJar,
 }: {
   onSend: () => void; onReceive: () => void; onAdd: () => void; onEdit: (p: Person) => void;
-  onPick: (p: Person) => void; onProof: (a: string) => void; onPeople: () => void;
+  onPick: (p: Person) => void; onProof: (a: string) => void; onPeople: () => void; onJar: () => void;
 }) {
-  const { owner, balance, people, contactsLoading, flags, stopped, activity, activityLoading, canGoBack, lookFurtherBack, nameFor } = useData();
+  const { owner, balance, people, contactsLoading, flags, stopped, activity, activityLoading, canGoBack, lookFurtherBack, nameFor, radar } = useData();
   const qc = useQueryClient();
   const [minting, setMinting] = useState(false);
   const [mintErr, setMintErr] = useState<string>();
@@ -102,6 +105,9 @@ export function HomeTab({
           <Sparkle size={18} />
           <span>Shield on · {stopped} {stopped === 1 ? "fake" : "fakes"} stopped</span>
         </div>
+        {radar.ready && radar.total > 0 && (
+          <div className="text-sm text-muted">Scams caught across SafeSend: <b className="text-ink">{radar.total}</b></div>
+        )}
       </section>
 
       <div className="pop grid grid-cols-2 gap-4" style={{ ["--i" as string]: 2 }}>
@@ -116,6 +122,8 @@ export function HomeTab({
           {mintErr && <p className="basis-full text-sm font-extrabold text-danger">{mintErr}</p>}
         </div>
       )}
+
+      <JarCard onOpen={onJar} />
 
       {flags[0] && <ScamAlert flag={flags[0]} onProof={onProof} />}
 
@@ -198,7 +206,7 @@ export function PeopleTab({ onAdd, onEdit, onPick }: { onAdd: () => void; onEdit
 }
 
 export function ShieldTab({ onProof }: { onProof: (a: string) => void }) {
-  const { flags, stopped, flagsLoading, twinOf, refetchFlagStatus } = useData();
+  const { flags, stopped, flagsLoading, twinOf, refetchFlagStatus, radar } = useData();
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string>();
   const [err, setErr] = useState<string>();
@@ -232,6 +240,7 @@ export function ShieldTab({ onProof }: { onProof: (a: string) => void }) {
         <ul className="space-y-4">
           {flags.map((f, i) => {
             const twin = twinOf(f.address);
+            const n = radar.count(f.address);
             return (
               <li key={f.address} className="pop sticker alert-card relative overflow-hidden p-4" style={{ ["--i" as string]: i + 2 }}>
                 <Sparkle className="absolute right-4 top-3" size={16} />
@@ -239,6 +248,7 @@ export function ShieldTab({ onProof }: { onProof: (a: string) => void }) {
                 <p className="alert-muted mt-1 text-base">
                   {twin ? `It copies the start and end of ${twin.name}'s wallet, a classic scam trick.` : "It looked like one of your people, a classic scam trick."} Caught {timeAgo(f.flaggedAt)}.
                 </p>
+                {n > 0 && <p className="alert-muted mt-1 text-sm font-extrabold">This address tried to trick {n} {n === 1 ? "wallet" : "wallets"}.</p>}
                 <div className="mt-3 flex flex-wrap gap-3">
                   <button className="btn btn-lime btn-sm" onClick={() => onProof(f.address)}>See proof</button>
                   <button className="btn btn-sm" disabled={busy === f.address} onClick={() => unflag(f.address)}>{busy === f.address ? "Confirm in wallet…" : "It's fine, unblock"}</button>

@@ -4,6 +4,7 @@ import registryAbi from "../../shared/abi/ContactRegistry.json";
 import safeSendAbi from "../../shared/abi/SafeSend.json";
 import testUsdAbi from "../../shared/abi/TestUSD.json";
 import profilesAbi from "../../shared/abi/ContactProfiles.json";
+import jarAbi from "../../shared/abi/SaveJar.json";
 
 export const addresses = addressesJson as typeof addressesJson;
 
@@ -12,11 +13,14 @@ export const SAFESEND = addresses.SafeSend as Address;
 export const TESTUSD = addresses.TestUSD as Address;
 export const REACTIVE = addresses.PoisonGuardReactive as Address;
 export const PROFILES = addresses.ContactProfiles as Address;
+export const JAR = addresses.SaveJar as Address;
+export const PIGGY = addresses.PiggyJarReactive as Address;
 
 export const registryAbiT = registryAbi as Abi;
 export const safeSendAbiT = safeSendAbi as Abi;
 export const testUsdAbiT = testUsdAbi as Abi;
 export const profilesAbiT = profilesAbi as Abi;
+export const jarAbiT = jarAbi as Abi;
 
 export const BASESCAN = addresses.chains["base-sepolia"].explorer;
 export const REACTSCAN = addresses.chains.lasna.explorer;

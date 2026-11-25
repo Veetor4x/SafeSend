@@ -203,3 +203,9 @@ body { font-size: 15px; line-height: 1.4; }
 .h-11 { height: 44px; }
 .w-11 { width: 44px; }
 .min-h-12 { min-height: 48px; }
+
+/* ---------- Piggy Jar ---------- */
+@keyframes coin-drop { 0% { transform: translateY(-70px); opacity: 0; } 15% { opacity: 1; } 60% { transform: translateY(6px); } 78% { transform: translateY(-5px); } 100% { transform: translateY(0); opacity: 1; } }
+.coin-drop { animation: coin-drop .9s cubic-bezier(.3,.7,.4,1) both; }
+@keyframes jar-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.jar-fill { transform-origin: bottom; animation: jar-fill 1s var(--pop-ease) both; }

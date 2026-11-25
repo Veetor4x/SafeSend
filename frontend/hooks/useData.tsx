@@ -1,15 +1,17 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useReadContract } from "wagmi";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Address } from "viem";
+import { formatUnits, type Address } from "viem";
 import {
-  PROFILES, profilesAbiT, REGISTRY, registryAbiT, TESTUSD, testUsdAbiT, type Contact, type Flag, type Profile,
+  PROFILES, profilesAbiT, REGISTRY, registryAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS, type Contact, type Flag, type Profile,
 } from "@/lib/contracts";
 import { isLookalike } from "@/lib/utils";
 import { useFlags } from "./useFlags";
 import { useActivity, type Activity } from "./useActivity";
+import { useJar } from "./useJar";
+import { useRadar } from "./useRadar";
 import { useToast } from "@/components/Toast";
 
 export type Person = Contact & { name: string; photo: string; tag: string; hasProfile: boolean; sends: number };
@@ -30,6 +32,9 @@ type Data = {
   nameFor: (a: string) => string | undefined;
   refresh: () => void;
   refetchFlagStatus: () => void;
+  jar: ReturnType<typeof useJar>;
+  jarDrop: number;
+  radar: ReturnType<typeof useRadar>;
 };
 const Ctx = createContext<Data | null>(null);
 export const useData = () => {
@@ -63,6 +68,15 @@ export function DataProvider({ owner, children }: { owner: Address; children: Re
     qc.invalidateQueries();
   });
   const act = useActivity(owner);
+  const radar = useRadar();
+  const [jarDrop, setJarDrop] = useState(0);
+  const nameRef = useRef<(a: string) => string | undefined>(() => undefined);
+  const jar = useJar(owner, (e) => {
+    const who = e.from ? nameRef.current(e.from) : undefined;
+    toast(`+$${Number(formatUnits(BigInt(e.amount), TUSD_DECIMALS)).toFixed(2)} saved${who ? ` from ${who}'s payment` : ""}`, "ok");
+    setJarDrop((n) => n + 1);
+    qc.invalidateQueries();
+  });
 
   const people: Person[] = useMemo(() => {
     const profiles = (rawProfiles as { name: string; avatar: string; tag: string; updatedAt: bigint }[] | undefined) ?? [];
@@ -85,12 +99,15 @@ export function DataProvider({ owner, children }: { owner: Address; children: Re
 
   const twinOf = useCallback((a: string) => people.find((p) => isLookalike(p.address, a)), [people]);
   const nameFor = useCallback((a: string) => people.find((p) => p.address.toLowerCase() === a.toLowerCase())?.name, [people]);
+  useEffect(() => {
+    nameRef.current = nameFor;
+  });
   const refresh = useCallback(() => void qc.invalidateQueries(), [qc]);
 
   const value: Data = {
     owner, balance: balance as bigint | undefined, people, contactsLoading, flags, stopped, flagsLoading,
     activity: act.items, activityLoading: act.loading, canGoBack: act.canGoBack, lookFurtherBack: act.lookFurtherBack,
-    twinOf, nameFor, refresh, refetchFlagStatus: () => void refetchStatus(),
+    twinOf, nameFor, refresh, refetchFlagStatus: () => void refetchStatus(), jar, jarDrop, radar,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
