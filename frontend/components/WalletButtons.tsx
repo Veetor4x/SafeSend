@@ -26,7 +26,7 @@ export function ConnectButton({ big = false }: { big?: boolean }) {
       </button>
       {!hasWallet && (
         <p className="max-w-xs text-center text-xs text-zinc-400">
-          No wallet found. Install MetaMask, or open this page inside the MetaMask app browser.
+          No wallet found. On a phone, open this page in the Rabby Wallet app&apos;s browser. On desktop, install a wallet extension (Rabby or MetaMask).
         </p>
       )}
       {error && <p className="max-w-xs text-center text-xs text-red-400">{error.message.split("\n")[0]}</p>}
