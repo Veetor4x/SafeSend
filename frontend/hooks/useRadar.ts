@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePublicClient } from "wagmi";
-import { parseAbiItem } from "viem";
+import { parseAbiItem, toEventSelector } from "viem";
+import { fetchLogs } from "@/lib/logsApi";
 import { CHAIN } from "@/lib/config";
 import { REGISTRY } from "@/lib/contracts";
 
@@ -67,10 +68,20 @@ export function useRadar() {
     (async () => {
       try {
         const head = await client.getBlockNumber();
-        const cached = read();
+        const api = await fetchLogs({ address: REGISTRY, topic0: toEventSelector(EVENT) });
+        if (api) {
+          const m: Record<string, string[]> = {};
+          for (const l of api) {
+            const o = `0x${l.topics[1].slice(26)}`.toLowerCase();
+            const a = `0x${l.topics[2].slice(26)}`.toLowerCase();
+            if (!(m[a] ??= []).includes(o)) m[a].push(o);
+          }
+          state.current = { hi: String(head + 1n), map: m };
+        }
+        const cached = api ? null : read();
         if (cached) state.current = cached;
-        const from = cached ? BigInt(cached.hi) : head > LOOKBACK ? head - LOOKBACK : 0n;
-        await scan(from, head);
+        const from = api ? head + 1n : cached ? BigInt(cached.hi) : head > LOOKBACK ? head - LOOKBACK : 0n;
+        if (!api) await scan(from, head);
         if (stop) return;
         persist(head + 1n);
       } catch {

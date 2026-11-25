@@ -7,7 +7,7 @@ import { JAR, jarAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS } from "@/lib/contrac
 import { errMessage, timeAgo, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
 import { useData } from "@/hooks/useData";
-import { Sheet, SheetHeader, Sparkle, Ticker } from "./ui";
+import { Sparkle } from "./ui";
 
 const usd = (v: bigint | undefined) => (v === undefined ? 0 : Number(formatUnits(v, TUSD_DECIMALS)));
 const money = (n: number) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -28,23 +28,32 @@ const left = (s: number) => {
 };
 
 /** A cute jar that fills up. A coin drops in with a bounce and a sparkle when something is saved. */
-export function JarArt({ level, drop, size = 96 }: { level: number; drop: number; size?: number }) {
+export function JarArt({ level, drop, size = 96, coins = 0 }: { level: number; drop: number; size?: number; coins?: number }) {
   const h = Math.max(0, Math.min(1, level)) * 84;
+  const n = Math.min(21, coins);
   return (
     <svg viewBox="0 0 100 124" width={size} height={size * 1.24} aria-hidden className="shrink-0">
       <defs>
-        <clipPath id="jar-body"><path d="M22 28h56q8 0 8 8v62q0 14-14 14H28q-14 0-14-14V36q0-8 8-8z" /></clipPath>
+        <clipPath id={`jar-body-${size}`}><path d="M22 28h56q8 0 8 8v62q0 14-14 14H28q-14 0-14-14V36q0-8 8-8z" /></clipPath>
       </defs>
       <path d="M22 28h56q8 0 8 8v62q0 14-14 14H28q-14 0-14-14V36q0-8 8-8z" fill="var(--card)" />
-      <g clipPath="url(#jar-body)">
+      <g clipPath={`url(#jar-body-${size})`}>
         {h > 0 && (
           <g className="jar-fill" key={`fill-${Math.round(h)}`}>
             <rect x="10" y={112 - h} width="80" height={h + 4} fill="#ffd84a" />
-            <circle cx="34" cy={112 - h + 6} r="6" fill="#ffe98a" stroke="#22163d" strokeWidth="2" />
-            <circle cx="52" cy={112 - h + 4} r="6" fill="#ffe98a" stroke="#22163d" strokeWidth="2" />
-            <circle cx="70" cy={112 - h + 7} r="6" fill="#ffe98a" stroke="#22163d" strokeWidth="2" />
+            {n === 0 && (<>
+              <circle cx="34" cy={112 - h + 6} r="6" fill="#ffe98a" stroke="#22163d" strokeWidth="2" />
+              <circle cx="52" cy={112 - h + 4} r="6" fill="#ffe98a" stroke="#22163d" strokeWidth="2" />
+              <circle cx="70" cy={112 - h + 7} r="6" fill="#ffe98a" stroke="#22163d" strokeWidth="2" />
+            </>)}
           </g>
         )}
+        {Array.from({ length: n }, (_, i) => {
+          const row = Math.floor(i / 3), col = i % 3;
+          return (
+            <circle key={i} className="coin-pop" style={{ animationDelay: `${i * 90}ms` }} cx={34 + col * 17 + (row % 2 ? 8 : 0)} cy={104 - row * 11} r="7.5" fill="#ffe98a" stroke="#22163d" strokeWidth="2" />
+          );
+        })}
       </g>
       <path d="M22 28h56q8 0 8 8v62q0 14-14 14H28q-14 0-14-14V36q0-8 8-8z" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinejoin="round" />
       <path d="M24 38v52" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" opacity=".25" />
@@ -66,26 +75,20 @@ export function JarArt({ level, drop, size = 96 }: { level: number; drop: number
 
 const levelOf = (dollars: number) => 1 - 1 / (1 + dollars / 5);
 
-export function JarCard({ onOpen }: { onOpen: () => void }) {
+export function JarPill({ onOpen }: { onOpen: () => void }) {
   const { jar, jarDrop } = useData();
   const saved = usd(jar.saved);
-  const on = (jar.bps ?? 0) > 0;
   return (
-    <button onClick={onOpen} className="sticker pop flex w-full items-center gap-4 p-4 text-left transition-transform active:scale-[.98]" style={{ ["--i" as string]: 3 }} aria-label="Open Piggy Jar">
-      <div className="bob"><JarArt level={levelOf(saved)} drop={jarDrop} size={64} /></div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 text-sm font-extrabold text-muted">Piggy Jar {on && <span className="chip !text-[11px]">on</span>}</div>
-        <div className="font-display text-[2rem] font-extrabold leading-none">{jar.saved === undefined ? "$…" : <Ticker value={saved} />}</div>
-        <div className="mt-1 text-sm text-muted">
-          {jar.bps === undefined ? "Checking your jar…" : on ? `Saving ${(jar.bps ?? 0) / 100}% of what your crew pays you` : "Tap to start saving automatically"}
-        </div>
-      </div>
-      <Sparkle size={18} />
+    <button onClick={onOpen} aria-label="Open Piggy Jar" className="relative inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-ink bg-card pl-1.5 pr-3 text-[13px] font-extrabold shadow-[2px_2px_0_var(--shade)] transition-transform active:scale-95">
+      <span key={`j${jarDrop}`} className={jarDrop > 0 ? "wiggle-once inline-flex" : "inline-flex"}><JarArt level={levelOf(saved)} drop={0} size={18} /></span>
+      <span>Jar {jar.saved === undefined ? "…" : money(saved)}</span>
+      <span aria-hidden className="text-muted">›</span>
+      {jarDrop > 0 && <Sparkle key={`s${jarDrop}`} size={12} className="absolute -right-1 -top-1.5" />}
     </button>
   );
 }
 
-export function JarSheet({ onClose }: { onClose: () => void }) {
+export function JarPage({ onClose }: { onClose: () => void }) {
   const { owner, jar, jarDrop, nameFor, refresh } = useData();
   const qc = useQueryClient();
   const [pct, setPct] = useState(1000);
@@ -142,15 +145,17 @@ export function JarSheet({ onClose }: { onClose: () => void }) {
   const tooMuch = parsed !== null && parsed > (jar.saved ?? 0n);
 
   return (
-    <Sheet label="Piggy Jar" onClose={onClose}>
-      <SheetHeader title="Piggy Jar" onClose={onClose} />
-      <div className="flex items-center gap-4">
-        <JarArt level={levelOf(saved)} drop={jarDrop} size={78} />
-        <div>
-          <div className="text-sm font-extrabold text-muted">Saved so far</div>
-          <div className="font-display text-[2.2rem] font-extrabold leading-none">{money(saved)}</div>
-          <div className="mt-1 text-xs text-muted">All time: {money(usd(jar.total))}</div>
-        </div>
+    <div className="slide-r fixed inset-0 z-50 overflow-y-auto bg-lilac" role="dialog" aria-modal="true" aria-label="Piggy Jar">
+     <div className="mx-auto w-full max-w-[420px] space-y-3 px-4 pb-10 pt-4">
+      <div className="flex items-center gap-2">
+        <button onClick={onClose} aria-label="Back" className="btn btn-sm !min-w-11 !px-0 text-lg">←</button>
+        <h1 className="text-2xl">Piggy Jar</h1>
+      </div>
+      <div className="flex flex-col items-center gap-1 py-1 text-center">
+        <JarArt level={levelOf(saved)} drop={jarDrop} size={150} coins={Math.ceil(saved / 0.5)} />
+        <div className="text-xs font-extrabold text-muted">Saved so far</div>
+        <div className="font-display text-[34px] font-extrabold leading-none">{money(saved)}</div>
+        <div className="text-xs text-muted">All time: {money(usd(jar.total))}</div>
       </div>
 
       {!on ? (
@@ -234,6 +239,7 @@ export function JarSheet({ onClose }: { onClose: () => void }) {
         )}
       </div>
       <p className="text-xs text-muted">Owner address: {owner.slice(0, 6)}…{owner.slice(-4)}</p>
-    </Sheet>
+     </div>
+    </div>
   );
 }

@@ -11,7 +11,7 @@ import { ReceiveSheet } from "./ReceiveSheet";
 import { ProfileSheet, type ProfileMode } from "./ProfileSheet";
 import { AccountSheet } from "./AccountSheet";
 import { ThemeSheet } from "./ThemeSheet";
-import { JarSheet } from "./Jar";
+import { JarPage } from "./Jar";
 import { ShieldBadge, Wordmark } from "./ui";
 
 type Tab = "home" | "people" | "shield" | "hood";
@@ -26,16 +26,16 @@ const LABEL: Record<Tab, string> = { home: "Home", people: "People", shield: "Sh
 
 function Dock({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-4">
-      <div className="sticker flex w-full max-w-[420px] items-center justify-between gap-1 !rounded-full p-1.5">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-2.5 z-40 flex justify-center px-4">
+      <div className="sticker flex h-14 w-full max-w-[400px] items-center justify-between gap-1 !rounded-full p-1">
         {(Object.keys(ICONS) as Tab[]).map((t) => {
           const on = tab === t;
           return (
             <button
               key={t} onClick={() => setTab(t)} aria-label={LABEL[t]} aria-current={on ? "page" : undefined}
-              className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border-[3px] px-1 transition-transform active:scale-95 ${on ? "border-ink bg-lime on-pastel" : "border-transparent"}`}
+              className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 rounded-full border-2 px-1 transition-transform active:scale-95 ${on ? "border-ink bg-lime on-pastel" : "border-transparent"}`}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[t]}</svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[t]}</svg>
               <span className="text-[10px] font-extrabold leading-none">{t === "hood" ? "Hood" : LABEL[t]}</span>
             </button>
           );
@@ -72,26 +72,26 @@ export function Shell({ owner }: { owner: Address }) {
 
   return (
     <DataProvider owner={owner}>
-      <main className="mx-auto w-full max-w-[460px] px-4 pb-32 pt-5">
-        <header className="mb-5 flex items-center justify-between">
+      <main className="mx-auto w-full max-w-[420px] px-4 pb-28 pt-3">
+        <header className="mb-3 flex items-center justify-between">
           <Wordmark />
           <div className="flex items-center gap-2">
             <button
               onClick={() => setThemes(true)} aria-label="Theme"
-              className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-ink bg-card transition-transform active:scale-95"
+              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-card transition-transform active:scale-95"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1.1-1.5-1.1-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4-4-8-9-8z" />
                 <circle cx="7.5" cy="11" r="1" fill="currentColor" /><circle cx="10" cy="7" r="1" fill="currentColor" /><circle cx="15" cy="7" r="1" fill="currentColor" />
               </svg>
             </button>
             <button
               onClick={() => setAccount(true)} aria-label="Your wallet"
-              className="min-h-11 rounded-full border-[3px] border-ink bg-card px-3 font-mono text-xs font-extrabold transition-transform active:scale-95"
+              className="h-9 rounded-full border-2 border-ink bg-card px-2.5 font-mono text-[11px] font-extrabold transition-transform active:scale-95"
             >
               {short(owner)}
             </button>
-            <ShieldBadge size={40} />
+            <ShieldBadge size={36} />
           </div>
         </header>
         <div key={tab} className="tab-in">
@@ -121,7 +121,7 @@ export function Shell({ owner }: { owner: Address }) {
       )}
       {receive && <ReceiveSheet onClose={() => setReceive(false)} />}
       {account && <AccountSheet onClose={() => setAccount(false)} />}
-      {jarOpen && <JarSheet onClose={() => setJarOpen(false)} />}
+      {jarOpen && <JarPage onClose={() => setJarOpen(false)} />}
       {themes && <ThemeSheet onClose={() => setThemes(false)} />}
       {profile && <ProfileSheet key={profile.kind === "edit" ? profile.person.address : `add-${profile.prefill ?? ""}`} mode={profile} onClose={() => setProfile(undefined)} />}
     </DataProvider>

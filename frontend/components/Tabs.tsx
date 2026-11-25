@@ -8,32 +8,27 @@ import { errMessage, timeAgo, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
 import { useData, type Person } from "@/hooks/useData";
 import { getNotes } from "@/lib/notes";
-import { JarCard } from "./Jar";
-import { Photo, Pencil, ShieldBadge, Sparkle, TagChip, Ticker } from "./ui";
+import { JarPill } from "./Jar";
+import { Photo, ShieldBadge, Sparkle, Ticker } from "./ui";
 
-const ROT = [-5, 3, -2];
-const TAPE = ["", "tape-b", "tape-c"];
-
-export function Polaroid({ p, i, onSend, onEdit }: { p: Person; i: number; onSend: (p: Person) => void; onEdit: (p: Person) => void }) {
+/** Small crew card: 72px photo, name, tag. Tap to pay, tiny pencil to edit. */
+export function CrewCard({ p, onSend, onEdit }: { p: Person; onSend: (p: Person) => void; onEdit: (p: Person) => void }) {
   return (
-    <div className="pop relative" style={{ ["--i" as string]: i + 3 }}>
-      <div className="bob" style={{ ["--rot" as string]: `${ROT[i % 3]}deg`, ["--i" as string]: i }}>
-        <div className={`polaroid ${TAPE[i % 3]}`}>
-          <button onClick={() => onSend(p)} className="block w-full text-left transition-transform active:scale-[.97]" aria-label={`Send to ${p.name}`}>
-            <div className="aspect-square w-full overflow-hidden rounded-[10px]">
-              <Photo src={p.photo} name={p.name} size={200} className="!h-full !w-full !rounded-[10px] !border-2" />
-            </div>
-            <div className="mt-2 truncate font-display text-lg font-extrabold leading-tight">{p.name}</div>
-            <div className="mt-1 min-h-7"><TagChip tag={p.tag} /></div>
-          </button>
-          <button
-            onClick={() => onEdit(p)} aria-label={`Edit ${p.name}`}
-            className="absolute -right-3 -top-4 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-ink bg-[#ffd84a] shadow-[2px_2px_0_var(--shade)] transition-transform active:scale-90"
-          >
-            <Pencil />
-          </button>
-        </div>
-      </div>
+    <div className="relative w-[96px] shrink-0 snap-start">
+      <button
+        onClick={() => onSend(p)} aria-label={`Send to ${p.name}`}
+        className="flex w-full flex-col items-center gap-1 rounded-[14px] border-2 border-ink bg-card p-1.5 pb-2 shadow-[2px_2px_0_var(--shade)] transition-transform active:scale-95"
+      >
+        <Photo src={p.photo} name={p.name} size={72} />
+        <span className="w-full truncate text-center text-[13px] font-extrabold leading-tight">{p.name}</span>
+        <span className="min-h-[14px] text-[10px] font-extrabold leading-none text-muted">{p.tag}</span>
+      </button>
+      <button
+        onClick={() => onEdit(p)} aria-label={`Edit ${p.name}`}
+        className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink bg-[#ffd84a] active:scale-90"
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#fff" stroke="#22163d" strokeWidth="2.4" strokeLinejoin="round" /></svg>
+      </button>
     </div>
   );
 }
@@ -43,22 +38,19 @@ function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void
   const n = radar.count(flag.address);
   const twin = twinOf(flag.address);
   return (
-    <section className="pop sticker alert-card relative overflow-hidden p-5" style={{ ["--i" as string]: 2 }} role="alert">
-      <Sparkle className="absolute right-6 top-4" size={20} />
-      <Sparkle className="absolute right-16 top-12" size={13} delay={600} color="#fff" />
-      <Sparkle className="absolute bottom-4 right-8" size={16} delay={1100} color="#ff8a3d" />
-      <div className="flex items-start gap-4">
-        <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0 wiggle" aria-hidden>
+    <section className="pop sticker alert-card relative overflow-hidden p-3" style={{ ["--i" as string]: 2 }} role="alert">
+      <Sparkle className="absolute right-3 top-2" size={14} />
+      <div className="flex items-center gap-3">
+        <svg width="36" height="36" viewBox="0 0 52 52" className="shrink-0 wiggle" aria-hidden>
           <path d="M16 3h20l13 13v20L36 49H16L3 36V16z" fill="#ff5d5d" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
           <rect x="14" y="22" width="24" height="8" rx="2" fill="#fff" />
         </svg>
         <div>
-          <div className="font-display text-2xl font-extrabold leading-tight">Caught a fake {twin?.name ?? "address"}!</div>
-          <p className="alert-muted mt-1 text-base">It can&apos;t trick you into paying.</p>
-          {n > 1 && <p className="alert-muted mt-1 text-sm font-extrabold">This address tried to trick {n} wallets.</p>}
+          <div className="font-display text-[16px] font-extrabold leading-tight">Caught a fake {twin?.name ?? "address"}!</div>
+          <p className="alert-muted mt-0.5 text-[12px]">It can&apos;t trick you into paying.{n > 1 ? ` It tried to trick ${n} wallets.` : ""}</p>
         </div>
+        <button className="btn btn-lime btn-sm ml-auto shrink-0" onClick={() => onProof(flag.address)}>Proof</button>
       </div>
-      <button className="btn btn-lime btn-sm mt-4" onClick={() => onProof(flag.address)}>See proof</button>
     </section>
   );
 }
@@ -105,8 +97,11 @@ export function HomeTab({
           <Sparkle size={18} />
           <span>Shield on · {stopped} {stopped === 1 ? "fake" : "fakes"} stopped</span>
         </div>
+        <div className="flex items-center gap-2 pt-1.5">
+          <JarPill onOpen={onJar} />
+        </div>
         {radar.ready && radar.total > 0 && (
-          <div className="text-sm text-muted">Scams caught across SafeSend: <b className="text-ink">{radar.total}</b></div>
+          <div className="pt-0.5 text-xs text-muted">Scams caught across SafeSend: <b className="text-ink">{radar.total}</b></div>
         )}
       </section>
 
@@ -123,26 +118,24 @@ export function HomeTab({
         </div>
       )}
 
-      <JarCard onOpen={onJar} />
-
       {flags[0] && <ScamAlert flag={flags[0]} onProof={onProof} />}
 
       <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-2xl">People you pay most</h2>
-          <button className="min-h-11 px-1 font-display text-lg font-extrabold text-acct underline decoration-[3px] underline-offset-4" onClick={onAdd}>+ Add</button>
+        <div className="mb-2 flex items-end justify-between">
+          <h2 className="text-2xl">Your crew</h2>
+          <div className="flex items-center gap-3">
+            {people.length > 4 && <button className="min-h-9 text-[13px] font-extrabold text-acct underline underline-offset-2" onClick={onPeople}>See all</button>}
+            <button className="min-h-9 font-display text-[15px] font-extrabold text-acct underline underline-offset-2" onClick={onAdd}>+ Add</button>
+          </div>
         </div>
         {contactsLoading ? (
           <p className="text-muted">Loading your people…</p>
         ) : people.length === 0 ? (
           <div className="sticker-flat p-5 text-center text-muted">No favourites yet. Add a friend to pay them safely.</div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-7 px-1 pt-3">
-            {people.slice(0, 4).map((p, i) => <Polaroid key={p.address} p={p} i={i} onSend={onPick} onEdit={onEdit} />)}
+          <div className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-2 pt-2 [scrollbar-width:none]">
+            {people.map((p) => <CrewCard key={p.address} p={p} onSend={onPick} onEdit={onEdit} />)}
           </div>
-        )}
-        {people.length > 4 && (
-          <button className="btn btn-sm mt-6 w-full" onClick={onPeople}>See all {people.length} people</button>
         )}
       </section>
 
@@ -197,8 +190,8 @@ export function PeopleTab({ onAdd, onEdit, onPick }: { onAdd: () => void; onEdit
       {list.length === 0 ? (
         <div className="sticker-flat p-5 text-center text-muted">{people.length === 0 ? "No favourites yet." : "Nobody matches that."}</div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-7 px-1 pt-3">
-          {list.map((p, i) => <Polaroid key={p.address} p={p} i={i} onSend={onPick} onEdit={onEdit} />)}
+        <div className="grid grid-cols-3 gap-2.5 pt-2">
+          {list.map((p) => <div key={p.address} className="flex justify-center"><CrewCard p={p} onSend={onPick} onEdit={onEdit} /></div>)}
         </div>
       )}
     </div>
