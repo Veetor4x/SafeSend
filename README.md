@@ -48,6 +48,7 @@ SafeSend is an anti-scam address book with two layers:
 
 ## Features
 
+- Four colour themes (Lilac, Mint Soda, Peach Fizz, Ocean Pop), each light and dark, all text at 4.5:1 contrast or better, chosen on a first-open "Pick your vibe" screen and changeable from the wallet chip. Step-by-step send flow (who, amount keypad, review, send, confetti), plus a 28-second animated "Watch how it works" story in Under the hood.
 - "Sticker Pop" mobile-first UI: polaroid favourites with photo + tag (saved on-chain in `ContactProfiles`), Send / Receive (QR) sheets, real activity list, scam alert card, and an "Under the hood" tab with the full loop and every contract link.
 - Photo address book on-chain: `ContactRegistry` (max 20 contacts per owner, label and avatar URL, owner-verified).
 - `SafeSend.send` (ERC-20) and `sendNative` (ETH): only to verified, unflagged contacts. Custom errors, `ReentrancyGuard`, `SafeERC20`.

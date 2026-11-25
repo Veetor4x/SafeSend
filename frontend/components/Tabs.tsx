@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDisconnect } from "wagmi";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { REGISTRY, registryAbiT, TESTUSD, testUsdAbiT, TUSD_DECIMALS, type Flag } from "@/lib/contracts";
 import { errMessage, timeAgo, txUrl } from "@/lib/utils";
 import { sendTx } from "@/lib/tx";
 import { useData, type Person } from "@/hooks/useData";
-import { Photo, Pencil, ShieldBadge, Sparkle, TagChip, Ticker, Wordmark } from "./ui";
+import { getNotes } from "@/lib/notes";
+import { Photo, Pencil, ShieldBadge, Sparkle, TagChip, Ticker } from "./ui";
 
 const ROT = [-5, 3, -2];
 const TAPE = ["", "tape-b", "tape-c"];
@@ -27,7 +27,7 @@ export function Polaroid({ p, i, onSend, onEdit }: { p: Person; i: number; onSen
           </button>
           <button
             onClick={() => onEdit(p)} aria-label={`Edit ${p.name}`}
-            className="absolute -right-3 -top-4 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-ink bg-[#ffd84a] shadow-[2px_2px_0_var(--ink)] transition-transform active:scale-90"
+            className="absolute -right-3 -top-4 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-ink bg-[#ffd84a] shadow-[2px_2px_0_var(--shade)] transition-transform active:scale-90"
           >
             <Pencil />
           </button>
@@ -41,7 +41,7 @@ function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void
   const { twinOf } = useData();
   const twin = twinOf(flag.address);
   return (
-    <section className="pop sticker relative overflow-hidden !bg-ink p-5 text-white" style={{ ["--i" as string]: 2 }} role="alert">
+    <section className="pop sticker alert-card relative overflow-hidden p-5" style={{ ["--i" as string]: 2 }} role="alert">
       <Sparkle className="absolute right-6 top-4" size={20} />
       <Sparkle className="absolute right-16 top-12" size={13} delay={600} color="#fff" />
       <Sparkle className="absolute bottom-4 right-8" size={16} delay={1100} color="#ff8a3d" />
@@ -52,7 +52,7 @@ function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void
         </svg>
         <div>
           <div className="font-display text-2xl font-extrabold leading-tight">Caught a fake {twin?.name ?? "address"}!</div>
-          <p className="mt-1 text-base text-white/80">It can&apos;t trick you into paying.</p>
+          <p className="alert-muted mt-1 text-base">It can&apos;t trick you into paying.</p>
         </div>
       </div>
       <button className="btn btn-lime btn-sm mt-4" onClick={() => onProof(flag.address)}>See proof</button>
@@ -72,6 +72,7 @@ export function HomeTab({
   const [mintErr, setMintErr] = useState<string>();
   const bal = balance === undefined ? undefined : Number(formatUnits(balance, TUSD_DECIMALS));
   const ck = `safesend:minted:${owner.toLowerCase()}`;
+  const notes = getNotes(owner);
   const claimed = (() => { try { return localStorage.getItem(ck) === "1"; } catch { return false; } })();
 
   async function mint() {
@@ -90,11 +91,6 @@ export function HomeTab({
 
   return (
     <div className="space-y-6">
-      <header className="pop flex items-center justify-between pt-1">
-        <Wordmark />
-        <ShieldBadge size={46} />
-      </header>
-
       <section className="pop space-y-1" style={{ ["--i" as string]: 1 }}>
         <div className="flex items-center gap-2 text-base font-extrabold text-muted">
           In your pocket <span className="chip !bg-white !text-xs">testnet</span>
@@ -126,7 +122,7 @@ export function HomeTab({
       <section>
         <div className="mb-4 flex items-end justify-between">
           <h2 className="text-2xl">People you pay most</h2>
-          <button className="min-h-11 px-1 font-display text-lg font-extrabold text-orange underline decoration-[3px] underline-offset-4" onClick={onAdd}>+ Add</button>
+          <button className="min-h-11 px-1 font-display text-lg font-extrabold text-acct underline decoration-[3px] underline-offset-4" onClick={onAdd}>+ Add</button>
         </div>
         {contactsLoading ? (
           <p className="text-muted">Loading your people…</p>
@@ -161,7 +157,7 @@ export function HomeTab({
                   <Photo src={person?.photo} name={minted ? "✦" : (nm ?? "?")} size={46} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-base font-extrabold">{text}</div>
-                    <div className="text-xs text-muted">{a.ts ? timeAgo(a.ts) : ""}</div>
+                    <div className="text-xs text-muted">{[a.ts ? timeAgo(a.ts) : "", notes[a.hash.toLowerCase()]].filter(Boolean).join(" · ")}</div>
                   </div>
                   <a href={txUrl(a.hash)} target="_blank" rel="noreferrer" aria-label="See receipt" className={`font-display text-xl font-extrabold ${out ? "text-ink" : "text-moneyin"}`}>
                     {out ? "−" : "+"}${amt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -204,7 +200,6 @@ export function PeopleTab({ onAdd, onEdit, onPick }: { onAdd: () => void; onEdit
 export function ShieldTab({ onProof }: { onProof: (a: string) => void }) {
   const { flags, stopped, flagsLoading, twinOf, refetchFlagStatus } = useData();
   const qc = useQueryClient();
-  const { disconnect } = useDisconnect();
   const [busy, setBusy] = useState<string>();
   const [err, setErr] = useState<string>();
   async function unflag(a: Address) {
@@ -223,7 +218,7 @@ export function ShieldTab({ onProof }: { onProof: (a: string) => void }) {
   return (
     <div className="space-y-5">
       <h1 className="pop pt-1 text-4xl">Shield</h1>
-      <section className="pop sticker flex items-center gap-4 bg-lime p-5" style={{ ["--i" as string]: 1 }}>
+      <section className="pop sticker sticker-lime flex items-center gap-4 p-5" style={{ ["--i" as string]: 1 }}>
         <ShieldBadge size={64} />
         <div>
           <div className="font-display text-2xl font-extrabold leading-tight">Shield is on</div>
@@ -238,10 +233,10 @@ export function ShieldTab({ onProof }: { onProof: (a: string) => void }) {
           {flags.map((f, i) => {
             const twin = twinOf(f.address);
             return (
-              <li key={f.address} className="pop sticker relative overflow-hidden !bg-ink p-4 text-white" style={{ ["--i" as string]: i + 2 }}>
+              <li key={f.address} className="pop sticker alert-card relative overflow-hidden p-4" style={{ ["--i" as string]: i + 2 }}>
                 <Sparkle className="absolute right-4 top-3" size={16} />
                 <div className="font-display text-xl font-extrabold">Fake {twin?.name ?? "address"}</div>
-                <p className="mt-1 text-base text-white/80">
+                <p className="alert-muted mt-1 text-base">
                   {twin ? `It copies the start and end of ${twin.name}'s wallet, a classic scam trick.` : "It looked like one of your people, a classic scam trick."} Caught {timeAgo(f.flaggedAt)}.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3">
@@ -254,7 +249,6 @@ export function ShieldTab({ onProof }: { onProof: (a: string) => void }) {
         </ul>
       )}
       {err && <p className="text-sm font-extrabold text-danger">{err}</p>}
-      <button className="btn btn-sm w-full" onClick={() => disconnect()}>Disconnect wallet</button>
     </div>
   );
 }

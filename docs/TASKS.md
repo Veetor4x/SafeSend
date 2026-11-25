@@ -82,3 +82,11 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - Activity list reads real TestUSD Transfer logs for the owner (200-block `eth_getLogs` windows, cached in localStorage, "Look further back" button).
 - Name edits are device-local (the registry has no rename; changing it on-chain would cost a react). Photo + tag go on-chain via ContactProfiles.
 - Problem: this sandbox blocks dicebear, so default avatars show as initials in screenshots; on a normal network they load.
+
+### Final design (themes, send flow, plain-words Under the hood)
+- 4 theme packs x light/dark via CSS variables on `<html data-theme data-mode>`; boot script avoids a flash; crossfade on change; contrast-checked palette (all text >= 4.5:1, verified in a headless browser across 8 variants x tabs, sheets and story scenes).
+- First-open "Pick your vibe" screen (localStorage `safesend:vibe`), settings sheet behind the wallet chip.
+- Send flow: who -> amount (custom keypad, chips, note saved on the phone only) -> review -> sending -> success with confetti and a receipt in Under the hood.
+- Problem found by the audit: my unlayered `.sticker` background beat the `bg-lime` Tailwind utility (dark text on a dark card in dark mode). Fixed with an explicit `.sticker-lime`.
+- Under the hood rewritten in plain words; optional CSS/SVG "Watch how it works" story added.
+- No lREACT spent in this task.
