@@ -1,21 +1,114 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0f17;
-  --foreground: #e8ecf4;
+  --lilac: #ede7ff;
+  --ink: #22163d;
+  --orange: #ff8a3d;
+  --lime: #b8f35c;
+  --danger: #ff5d5d;
+  --card: #ffffff;
+  --sheet: #fffdf7;
+  --muted: #5a4d7a;
+  --money-in: #1b7f3a;
+  --yellow: #ffd84a;
+  --shadow: 4px 4px 0 var(--ink);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-lilac: var(--lilac);
+  --color-ink: var(--ink);
+  --color-orange: var(--orange);
+  --color-lime: var(--lime);
+  --color-danger: var(--danger);
+  --color-sheet: var(--sheet);
+  --color-muted: var(--muted);
+  --color-moneyin: var(--money-in);
+  --font-display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
 }
 
-html { color-scheme: dark; }
+html { background: var(--lilac); color-scheme: light; }
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--lilac);
+  color: var(--ink);
   font-family: var(--font-sans);
+  font-weight: 700;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; }
+button, input, a { touch-action: manipulation; }
+input { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* ---------- sticker primitives ---------- */
+.sticker { background: var(--card); border: 3px solid var(--ink); border-radius: 22px; box-shadow: var(--shadow); }
+.sticker-flat { background: var(--card); border: 3px solid var(--ink); border-radius: 18px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 22px; border: 3px solid var(--ink); border-radius: 999px;
+  background: var(--card); color: var(--ink); box-shadow: var(--shadow);
+  font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; line-height: 1;
+  cursor: pointer; transition: transform .08s ease, box-shadow .08s ease; position: relative; overflow: hidden;
+}
+.btn:active:not(:disabled) { transform: translate(3px, 3px) scale(.97); box-shadow: 1px 1px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-orange { background: var(--orange); }
+.btn-lime { background: var(--lime); }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-danger { background: var(--danger); }
+.btn-sm { min-height: 44px; padding: 0 16px; font-size: .95rem; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 2.5px solid var(--ink);
+  border-radius: 999px; font-size: .75rem; font-weight: 800; background: var(--lime); color: var(--ink);
+}
+.chip-btn { min-height: 44px; padding: 0 16px; font-size: .95rem; cursor: pointer; background: #fff; transition: transform .08s; }
+.chip-btn[aria-pressed="true"] { background: var(--lime); box-shadow: 2px 2px 0 var(--ink); }
+.chip-btn:active { transform: scale(.95); }
+.field {
+  width: 100%; min-height: 52px; padding: 0 16px; background: #fff; color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 18px; font-size: 1rem; font-weight: 700; outline: none;
+}
+.field::placeholder { color: #9a8fb8; }
+.field:focus { box-shadow: 3px 3px 0 var(--orange); }
+
+/* shimmer sweep on the main button */
+.shimmer::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.65) 50%, transparent 65%);
+  transform: translateX(-120%); animation: sweep 2.6s ease-in-out infinite;
+}
+@keyframes sweep { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+/* polaroid */
+.polaroid { position: relative; background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 10px 12px; }
+.polaroid::before {
+  content: ""; position: absolute; top: -13px; left: 50%; width: 54px; height: 22px; margin-left: -27px;
+  background: repeating-linear-gradient(45deg, rgba(255,138,61,.85) 0 6px, rgba(255,216,74,.85) 6px 12px);
+  border: 2px solid var(--ink); transform: rotate(-4deg); opacity: .95;
+}
+.polaroid.tape-b::before { background: repeating-linear-gradient(45deg, rgba(184,243,92,.9) 0 6px, rgba(255,255,255,.85) 6px 12px); transform: rotate(3deg); }
+.polaroid.tape-c::before { background: repeating-linear-gradient(45deg, rgba(180,150,255,.85) 0 6px, rgba(255,255,255,.85) 6px 12px); }
+
+/* ---------- motion ---------- */
+@keyframes pop { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 70% { transform: translateY(-2px) scale(1.02); } 100% { opacity: 1; transform: none; } }
+.pop { opacity: 0; animation: pop .5s cubic-bezier(.34,1.56,.64,1) forwards; animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); } 50% { transform: translateY(-5px) rotate(var(--rot, 0deg)); } }
+.bob { transform: rotate(var(--rot, 0deg)); animation: bob 4.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -900ms); }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { position: absolute; inset: -9px; animation: orbit 3.2s linear infinite; pointer-events: none; }
+.orbit::after { content: ""; position: absolute; top: 0; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--orange); border: 2px solid var(--ink); }
+@keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+.twinkle { animation: twinkle 1.8s ease-in-out infinite; animation-delay: calc(var(--d, 0) * 1ms); }
+@keyframes spring-up { from { transform: translateY(105%); } to { transform: translateY(0); } }
+.sheet-in { animation: spring-up .55s cubic-bezier(.34,1.4,.64,1) both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade .25s ease both; }
+@keyframes wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.wiggle { animation: wiggle 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .pop { opacity: 1; }
+  .shimmer::after, .orbit { display: none; }
 }

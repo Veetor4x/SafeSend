@@ -12,7 +12,8 @@
         "ContactRegistry",
         "SafeSend",
         "TestUSD",
-        "PoisonToken"
+        "PoisonToken",
+        "ContactProfiles"
       ],
       "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
       "explorer": "https://sepolia.basescan.org"
@@ -24,5 +25,6 @@
       ],
       "explorer": "https://lasna.reactscan.net"
     }
-  }
+  },
+  "ContactProfiles": "0x1497e32b78e183D0343150EFf36e1785a0eAEFb6"
 }

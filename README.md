@@ -48,6 +48,7 @@ SafeSend is an anti-scam address book with two layers:
 
 ## Features
 
+- "Sticker Pop" mobile-first UI: polaroid favourites with photo + tag (saved on-chain in `ContactProfiles`), Send / Receive (QR) sheets, real activity list, scam alert card, and an "Under the hood" tab with the full loop and every contract link.
 - Photo address book on-chain: `ContactRegistry` (max 20 contacts per owner, label and avatar URL, owner-verified).
 - `SafeSend.send` (ERC-20) and `sendNative` (ETH): only to verified, unflagged contacts. Custom errors, `ReentrancyGuard`, `SafeERC20`.
 - `PoisonGuardReactive`: LOOKALIKE detection on ERC-20 Transfers into **and** out of watched wallets; owner-configurable N; optional DUST rule (incoming amount at or below a threshold from a non-contact; **off by default**, unit tested, not exercised on testnet).
@@ -68,18 +69,20 @@ SafeSend is an anti-scam address book with two layers:
 | SafeSend | Base Sepolia | [`0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E`](https://sepolia.basescan.org/address/0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E) |
 | TestUSD (mock) | Base Sepolia | [`0x65E8044a1cf1735930A55f99dAB10ccF75df9f28`](https://sepolia.basescan.org/address/0x65E8044a1cf1735930A55f99dAB10ccF75df9f28) |
 | PoisonToken (mock) | Base Sepolia | [`0xf408331A5f1c4D57565b2f262cfC546bF0EE6877`](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877) |
+| ContactProfiles (photo book) | Base Sepolia | [`0x1497e32b78e183D0343150EFf36e1785a0eAEFb6`](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code) |
 | PoisonGuardReactive | Reactive Lasna (5318007) | [`0xB627ed34419055DF5Eba71930a4250CcF40ba818`](https://lasna.reactscan.net/address/0xB627ed34419055DF5Eba71930a4250CcF40ba818) |
 
 Base Sepolia callback proxy: `0x476F44b11F5C942c58f4c8E3d0300E5710743585`. Lasna system contract: `0x8888888888888888888888888888888888888888`. Addresses and ABIs are also in [`shared/`](shared/).
 
 ### Verified on Basescan
 
-Source code is verified for all 4 Base Sepolia contracts:
+Source code is verified for all 5 Base Sepolia contracts:
 
 - [ContactRegistry code](https://sepolia.basescan.org/address/0x42D0f96E8FC5e3252D5BEb1Dc475A8955816b6Fc#code)
 - [SafeSend code](https://sepolia.basescan.org/address/0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E#code)
 - [TestUSD code](https://sepolia.basescan.org/address/0x65E8044a1cf1735930A55f99dAB10ccF75df9f28#code)
 - [PoisonToken code](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877#code)
+- [ContactProfiles code](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code)
 
 ## Proof: full loops on-chain
 
