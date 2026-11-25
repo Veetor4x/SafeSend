@@ -132,7 +132,7 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
             <button
               key={s.name} aria-label={`${s.name} avatar`} aria-pressed={photo === s.uri} onClick={() => setPhoto(s.uri)}
               className="relative flex min-h-11 min-w-11 items-center justify-center overflow-hidden rounded-2xl border-[3px] border-ink transition-transform active:scale-90"
-              style={{ width: 54, height: 54, boxShadow: photo === s.uri ? "3px 3px 0 var(--orange)" : undefined, outline: photo === s.uri ? "3px solid var(--orange)" : undefined }}
+              style={{ width: 54, height: 54, boxShadow: photo === s.uri ? "3px 3px 0 var(--accent)" : undefined, outline: photo === s.uri ? "3px solid var(--accent)" : undefined }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.uri} alt="" className="h-full w-full" />
