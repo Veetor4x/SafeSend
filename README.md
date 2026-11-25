@@ -70,7 +70,16 @@ SafeSend is an anti-scam address book with two layers:
 | PoisonToken (mock) | Base Sepolia | [`0xf408331A5f1c4D57565b2f262cfC546bF0EE6877`](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877) |
 | PoisonGuardReactive | Reactive Lasna (5318007) | [`0xB627ed34419055DF5Eba71930a4250CcF40ba818`](https://lasna.reactscan.net/address/0xB627ed34419055DF5Eba71930a4250CcF40ba818) |
 
-Base Sepolia callback proxy: `0x476F44b11F5C942c58f4c8E3d0300E5710743585`. Lasna system contract: `0x8888888888888888888888888888888888888888`. Addresses and ABIs are also in [`shared/`](shared/). The Base Sepolia contracts are not yet verified on Basescan.
+Base Sepolia callback proxy: `0x476F44b11F5C942c58f4c8E3d0300E5710743585`. Lasna system contract: `0x8888888888888888888888888888888888888888`. Addresses and ABIs are also in [`shared/`](shared/).
+
+### Verified on Basescan
+
+Source code is verified for all 4 Base Sepolia contracts:
+
+- [ContactRegistry code](https://sepolia.basescan.org/address/0x42D0f96E8FC5e3252D5BEb1Dc475A8955816b6Fc#code)
+- [SafeSend code](https://sepolia.basescan.org/address/0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E#code)
+- [TestUSD code](https://sepolia.basescan.org/address/0x65E8044a1cf1735930A55f99dAB10ccF75df9f28#code)
+- [PoisonToken code](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877#code)
 
 ## Proof: full loops on-chain
 
@@ -142,11 +151,10 @@ No environment variables are required. Deploying on Vercel: see [`frontend/READM
 - **MetaMask mobile.** In our testing MetaMask mobile's in-app browser kept failing with `RPC endpoint returned HTTP client error (code -32080)`: MetaMask's own RPC endpoint rejected its requests, even though the app sends only `from`, `to`, `data` and `gas`. **Use the Rabby Wallet in-app browser on a phone**; sending worked there. Desktop wallet extensions were not part of our phone testing.
 - **Flag history in the app.** The public Base Sepolia RPC limits `eth_getLogs` to 200 blocks, so the app scans about 2 hours of history in the browser and caches what it finds. On-chain checks (`isFlagged`) are always exact, and the BLOCKED card finds the real flag transaction by timestamp.
 - **Lasna transactions need a real priority fee.** Lasna transactions with a 1 to 2 wei tip sat unmined for about 35 minutes; a 1 gwei tip mined within seconds.
-- Testnet only and unaudited. Not verified on Basescan yet.
+- Testnet only and unaudited.
 
 ## Future plans
 
-- Verify the Base Sepolia contracts on Basescan.
 - A second origin chain (Unichain Sepolia) for the same Reactive contract.
 - Exercise the DUST rule on testnet and expose its settings in the app.
 - Re-flag after unflag, and per-owner match length.
