@@ -153,3 +153,6 @@ contracts/out/
 contracts/cache/
 contracts/broadcast/*/31337/
 contracts/broadcast/**/dry-run/
+
+# the /api/logs route is source code, not a log folder
+!frontend/app/api/logs/
