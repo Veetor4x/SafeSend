@@ -42,6 +42,13 @@ export function errMessage(e: unknown): string {
       if (FRIENDLY[name]) return FRIENDLY[name];
       if (name) return `Transaction would fail: ${name}`;
     }
+    // Wallet / RPC failures (e.g. viem's "An unknown RPC error occurred"): surface the underlying message.
+    const root = e.walk() as { message?: string; details?: string; code?: number };
+    const detail = (root.details || root.message || "").split("\n")[0].trim().replace(/\.+$/, "");
+    if (/unknown rpc error|internal json-rpc|internal error/i.test(e.shortMessage) || !!detail) {
+      const code = typeof root.code === "number" ? ` (code ${root.code})` : "";
+      return `${e.shortMessage}${detail && detail !== e.shortMessage ? ` Details: ${detail}` : ""}${code}. Nothing was sent. Retry, or set MetaMask's Base Sepolia RPC to https://sepolia.base.org.`;
+    }
     return e.shortMessage;
   }
   return e instanceof Error ? e.message : "Something went wrong.";
