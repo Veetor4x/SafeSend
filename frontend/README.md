@@ -1,6 +1,6 @@
 # SafeSend frontend
 
-Next.js (App Router) + TypeScript + wagmi v2 + viem + Tailwind. Base Sepolia only, injected wallet only (MetaMask / MetaMask mobile in-app browser), system fonts, no WalletConnect project ID.
+Next.js (App Router) + TypeScript + wagmi v2 + viem + Tailwind. Base Sepolia only, injected wallet only (Rabby recommended on mobile), system fonts, no WalletConnect project ID.
 
 Addresses come from `../shared/addresses.json` and ABIs from `../shared/abi/*.json`. Nothing is hard-coded. Re-export them after every contract deploy and the app picks them up.
 
@@ -13,7 +13,7 @@ npm run dev      # http://localhost:3000
 npm run build && npm run lint
 ```
 
-Phone testing: open the deployed URL inside the MetaMask app browser.
+Phone testing: open the deployed URL in the **Rabby Wallet** in-app browser (rabby.io). MetaMask mobile's in-app browser kept failing with `RPC endpoint returned HTTP client error (code -32080)` in our tests (its own RPC endpoint rejects the request; the app sends only `from`, `to`, `data` and `gas`). A footer "Advanced" switch sends no gas field at all, as another option.
 
 ## Optional env (see `.env.example`)
 

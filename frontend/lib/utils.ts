@@ -48,7 +48,7 @@ export function errMessage(e: unknown): string {
     const code = typeof root.code === "number" ? root.code : undefined;
     const tag = code !== undefined ? ` (code ${code})` : "";
     if (code === -32080 || /http client error/i.test(detail))
-      return `Your wallet's RPC endpoint rejected the request${tag}: ${detail || "HTTP client error"}. This is usually rate limiting or an API-key rule on that endpoint, not SafeSend. Nothing was sent. In MetaMask, switch Base Sepolia to another RPC (for example https://base-sepolia-rpc.publicnode.com or https://sepolia.base.org) and retry.`;
+      return `Your wallet's RPC endpoint rejected the request${tag}: ${detail || "HTTP client error"}. This is usually rate limiting or an API-key rule on that endpoint, not SafeSend. Nothing was sent. On a phone, open SafeSend in the Rabby Wallet in-app browser (rabby.io), which worked in our testing. Or in MetaMask switch Base Sepolia to another RPC and retry.`;
     return `Wallet or RPC error${tag}: ${detail || e.shortMessage}. Nothing was sent. Retry, or switch MetaMask's Base Sepolia RPC.`;
   }
   return e instanceof Error ? e.message : "Something went wrong.";
