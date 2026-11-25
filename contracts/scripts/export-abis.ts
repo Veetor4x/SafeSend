@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "..", "out");
 const shared = join(here, "..", "..", "shared");
 
-const contracts = ["ContactRegistry", "SafeSend", "PoisonGuardReactive", "TestUSD", "PoisonToken", "ContactProfiles"];
+const contracts = ["ContactRegistry", "SafeSend", "PoisonGuardReactive", "TestUSD", "PoisonToken", "ContactProfilesV2"];
 
 mkdirSync(join(shared, "abi"), { recursive: true });
 for (const name of contracts) {
@@ -41,7 +41,7 @@ const addresses = {
   chains: {
     "base-sepolia": {
       chainId: 84532,
-      contracts: ["ContactRegistry", "SafeSend", "TestUSD", "PoisonToken", "ContactProfiles"],
+      contracts: ["ContactRegistry", "SafeSend", "TestUSD", "PoisonToken", "ContactProfilesV2"],
       callbackProxy: "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
       explorer: "https://sepolia.basescan.org",
     },

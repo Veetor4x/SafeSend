@@ -10,7 +10,6 @@ export const PACKS: { id: PackId; name: string; bg: string; ink: string; accent:
 ];
 
 export const THEME_KEY = "safesend:theme";
-export const VIBE_KEY = "safesend:vibe";
 
 /** Runs before first paint (inlined in <head>) so there is no flash of the wrong theme. */
 export const THEME_BOOT = `(function(){try{var s=JSON.parse(localStorage.getItem("${THEME_KEY}")||"null")||{};var p=["lilac","mint","peach","ocean"].indexOf(s.pack)>-1?s.pack:"lilac";var m=s.mode==="light"||s.mode==="dark"?s.mode:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var r=document.documentElement;r.dataset.theme=p;r.dataset.mode=m;}catch(e){}})();`;

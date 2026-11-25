@@ -26,37 +26,27 @@ export function ModeSwitch() {
   );
 }
 
-/** 2x2 theme cards with a mini preview of each pack in the current light/dark mode. */
-export function ThemeCards() {
+/** Four compact theme swatches (shown in the current light/dark mode). */
+export function ThemeSwatches() {
   const { pack, setPack, resolved } = useTheme();
   return (
-    <div className="grid grid-cols-2 gap-4" role="radiogroup" aria-label="Theme">
+    <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Theme">
       {PACKS.map((p) => {
         const dark = resolved === "dark";
         const bg = dark ? p.darkBg : p.bg;
-        const card = dark ? p.darkCard : "#FFFFFF";
         const line = dark ? "#F4F0FF" : p.ink;
         const on = pack === p.id;
         return (
           <button
             key={p.id} role="radio" aria-checked={on} aria-label={p.name} onClick={() => setPack(p.id)}
-            className="sticker !rounded-[22px] p-2.5 text-left transition-transform active:scale-95"
-            style={{ boxShadow: on ? "5px 5px 0 var(--accent)" : undefined, outline: on ? "3px solid var(--accent)" : undefined, outlineOffset: 2 }}
+            className="flex min-h-[72px] flex-col items-center gap-1 rounded-2xl p-1 transition-transform active:scale-95"
+            style={{ outline: on ? "3px solid var(--accent)" : undefined, outlineOffset: 1 }}
           >
-            <div className="rounded-[14px] border-[3px] p-2" style={{ background: bg, borderColor: line }}>
-              <div className="mb-1.5 h-2 w-10 rounded-full" style={{ background: line }} />
-              <div className="rounded-[8px] border-2 p-1.5" style={{ background: card, borderColor: line }}>
-                <div className="h-1.5 w-8 rounded-full" style={{ background: line, opacity: 0.55 }} />
-                <div className="mt-1.5 flex gap-1.5">
-                  <span className="h-4 w-8 rounded-full border-2" style={{ background: p.accent, borderColor: line }} />
-                  <span className="h-4 w-4 rounded-full border-2" style={{ background: p.second, borderColor: line }} />
-                </div>
-              </div>
-            </div>
-            <div className="mt-2 flex items-center justify-between px-1 text-base font-extrabold">
-              <span>{p.name}</span>
-              {on && <span aria-hidden>✓</span>}
-            </div>
+            <span className="relative block h-11 w-11 overflow-hidden rounded-full border-[3px]" style={{ background: bg, borderColor: line }}>
+              <span className="absolute -bottom-1 -left-1 h-6 w-6 rounded-full border-2" style={{ background: p.accent, borderColor: line }} />
+              <span className="absolute -right-1 -top-1 h-5 w-5 rounded-full border-2" style={{ background: p.second, borderColor: line }} />
+            </span>
+            <span className="text-[11px] font-extrabold leading-none">{p.name}</span>
           </button>
         );
       })}

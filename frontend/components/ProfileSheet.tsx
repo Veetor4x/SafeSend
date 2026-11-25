@@ -16,7 +16,7 @@ const bytes = (s: string) => new TextEncoder().encode(s).length;
 
 /** One sheet for both "Edit a favourite" and "Add a favourite" (photo, tag, name). */
 export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: () => void }) {
-  const { owner, people, twinOf, setNickname } = useData();
+  const { owner, people, twinOf } = useData();
   const qc = useQueryClient();
   const editing = mode.kind === "edit" ? mode.person : undefined;
   const [addr, setAddr] = useState(mode.kind === "add" ? (mode.prefill ?? "") : "");
@@ -69,8 +69,6 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
       let target: Address;
       if (editing) {
         target = editing.address;
-        if (name.trim() !== editing.label) setNickname(target, name.trim());
-        else setNickname(target, "");
       } else {
         target = a as Address;
         setPhase("Adding them to your people…");
@@ -79,11 +77,11 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
           setState("pending");
         });
       }
-      const changed = editing ? photo !== editing.photo || finalTag !== editing.tag : !!photo || !!finalTag;
+      const changed = editing ? photo !== editing.photo || finalTag !== editing.tag || name.trim() !== editing.name : !!photo || !!finalTag;
       if (changed) {
-        setPhase("Saving their photo & tag…");
+        setPhase("Saving their name, photo & tag…");
         setState("wallet");
-        await sendTx({ address: PROFILES, abi: profilesAbiT, functionName: "setProfile", args: [target, photo, finalTag] }, (h) => {
+        await sendTx({ address: PROFILES, abi: profilesAbiT, functionName: "setProfile", args: [target, name.trim(), photo, finalTag] }, (h) => {
           setHash(h);
           setState("pending");
         });
@@ -118,7 +116,7 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
 
       <div className="flex flex-col items-center gap-3">
         <div className="relative">
-          <Photo src={photo} name={name || "?"} size={112} />
+          <Photo src={photo} name={name || "?"} size={88} />
           {processing && <div className="absolute inset-0 flex items-center justify-center rounded-[22px] bg-card/70 font-extrabold">…</div>}
         </div>
         <div className="grid w-full grid-cols-2 gap-3">
@@ -165,12 +163,12 @@ export function ProfileSheet({ mode, onClose }: { mode: ProfileMode; onClose: ()
         <input className="field" placeholder="e.g. Mum" value={name} maxLength={40} aria-label="Name" onChange={(e) => setName(e.target.value)} />
         {editing && (
           <p className="mt-1.5 text-xs text-muted">
-            Name changes stay on this phone. Wallet ending <span className="font-mono">{short(editing.address)}</span>
+            Saved for you on any phone. Wallet ending <span className="font-mono">{short(editing.address)}</span>
           </p>
         )}
       </div>
 
-      <button className="btn btn-orange shimmer w-full !min-h-[58px]" disabled={!canSave} onClick={save}>
+      <button className="btn btn-orange shimmer w-full !min-h-[48px]" disabled={!canSave} onClick={save}>
         {state === "wallet" ? "Confirm in your wallet…" : state === "pending" ? phase || "Saving…" : state === "done" ? "Saved ✓" : editing ? "Save" : twin ? "Add anyway" : "Add favourite"}
       </button>
       {phase && busy && <p className="text-center text-sm text-muted">{phase}</p>}

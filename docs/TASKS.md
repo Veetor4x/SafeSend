@@ -93,3 +93,9 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 
 ### Follow-ups
 - Added Veetor (Crush) and Temmy (Big bro); 0.0329 lREACT used. Send note labelled optional; Dollars/ETH choice; chain names only in Under the hood; README What's next (multi-chain, not built).
+
+### Round: polish (Part A)
+- Theme button (palette) in the header replaces the first-open vibe screen; wallet chip opens a small account sheet.
+- Fee on the review step is real: gas estimate x current gas price (+ USD from CoinGecko when reachable).
+- Compact sizing via root 14px + small CSS overrides; touch targets kept at 44px+.
+- Problem: unlayered `!important` loses to Tailwind's layered `!important`, so button heights set with `!min-h-[..]` had to be edited in the JSX.

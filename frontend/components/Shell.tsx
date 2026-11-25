@@ -9,7 +9,8 @@ import { HoodTab } from "./Hood";
 import { SendFlow, type Receipt } from "./SendFlow";
 import { ReceiveSheet } from "./ReceiveSheet";
 import { ProfileSheet, type ProfileMode } from "./ProfileSheet";
-import { SettingsSheet } from "./SettingsSheet";
+import { AccountSheet } from "./AccountSheet";
+import { ThemeSheet } from "./ThemeSheet";
 import { ShieldBadge, Wordmark } from "./ui";
 
 type Tab = "home" | "people" | "shield" | "hood";
@@ -47,7 +48,8 @@ export function Shell({ owner }: { owner: Address }) {
   const [tab, setTab] = useState<Tab>("home");
   const [flow, setFlow] = useState<{ start?: Person }>();
   const [receive, setReceive] = useState(false);
-  const [settings, setSettings] = useState(false);
+  const [account, setAccount] = useState(false);
+  const [themes, setThemes] = useState(false);
   const [profile, setProfile] = useState<ProfileMode>();
   const [proofFor, setProofFor] = useState<string>();
   const [receipt, setReceipt] = useState<Receipt>();
@@ -71,9 +73,18 @@ export function Shell({ owner }: { owner: Address }) {
       <main className="mx-auto w-full max-w-[460px] px-4 pb-32 pt-5">
         <header className="mb-5 flex items-center justify-between">
           <Wordmark />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
-              onClick={() => setSettings(true)} aria-label="Settings"
+              onClick={() => setThemes(true)} aria-label="Theme"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-ink bg-card transition-transform active:scale-95"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1.1-1.5-1.1-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4-4-8-9-8z" />
+                <circle cx="7.5" cy="11" r="1" fill="currentColor" /><circle cx="10" cy="7" r="1" fill="currentColor" /><circle cx="15" cy="7" r="1" fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              onClick={() => setAccount(true)} aria-label="Your wallet"
               className="min-h-11 rounded-full border-[3px] border-ink bg-card px-3 font-mono text-xs font-extrabold transition-transform active:scale-95"
             >
               {short(owner)}
@@ -107,7 +118,8 @@ export function Shell({ owner }: { owner: Address }) {
         />
       )}
       {receive && <ReceiveSheet onClose={() => setReceive(false)} />}
-      {settings && <SettingsSheet onClose={() => setSettings(false)} />}
+      {account && <AccountSheet onClose={() => setAccount(false)} />}
+      {themes && <ThemeSheet onClose={() => setThemes(false)} />}
       {profile && <ProfileSheet key={profile.kind === "edit" ? profile.person.address : `add-${profile.prefill ?? ""}`} mode={profile} onClose={() => setProfile(undefined)} />}
     </DataProvider>
   );

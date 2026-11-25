@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createPublicClient, defineChain, formatEther, http } from "viem";
 import type { Address } from "viem";
-import { addresses, BASESCAN, GITHUB, REACTIVE, REACTSCAN } from "@/lib/contracts";
+import { addresses, BASESCAN, GITHUB, REACTIVE, REACTSCAN, SITE } from "@/lib/contracts";
 import { LASNA_RPC, LOOP, TESTS } from "@/lib/proof";
 import { timeAgo, txUrl } from "@/lib/utils";
 import { useData } from "@/hooks/useData";
@@ -22,7 +22,7 @@ const COST_PER_CHECK = 0.0124; // lREACT per guard check that ends in a flag (me
 const CONTRACTS: { name: string; line: string; addr: string; chain: "base" | "lasna" }[] = [
   { name: "SafeSend", line: "The send button. It refuses fakes and strangers.", addr: addresses.SafeSend, chain: "base" },
   { name: "ContactRegistry", line: "Your crew list, plus the marks on fake addresses.", addr: addresses.ContactRegistry, chain: "base" },
-  { name: "ContactProfiles", line: "Your crew's photos and tags.", addr: addresses.ContactProfiles, chain: "base" },
+  { name: "ContactProfilesV2", line: "Your crew's names, photos and tags.", addr: addresses.ContactProfiles, chain: "base" },
   { name: "PoisonGuardReactive", line: "The always-on guard. It lives on Reactive Network.", addr: addresses.PoisonGuardReactive, chain: "lasna" },
   { name: "TestUSD", line: "Play money for testing (a labelled mock).", addr: addresses.TestUSD, chain: "base" },
   { name: "PoisonToken", line: "A pretend scam token that makes our demo fake (a labelled mock).", addr: addresses.PoisonToken, chain: "base" },
@@ -191,6 +191,7 @@ export function HoodTab({ proofFor, receipt, onClear }: { proofFor?: string; rec
           <div className="font-extrabold">✓ {TESTS.count} automatic tests passed</div>
           <p className="text-muted">They cover {TESTS.linesCovered} of our contract code.</p>
           <a className={`inline-flex min-h-11 items-center font-extrabold ${link}`} target="_blank" rel="noreferrer" href={GITHUB}>See all the code on GitHub ↗</a>
+          <a className={`flex min-h-11 items-center font-extrabold ${link}`} target="_blank" rel="noreferrer" href={SITE}>Live app: getsafesend.vercel.app ↗</a>
         </div>
       </section>
 

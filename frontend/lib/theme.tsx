@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { PACKS, THEME_KEY, VIBE_KEY, type ModePref, type PackId } from "./themeConfig";
+import { PACKS, THEME_KEY, type ModePref, type PackId } from "./themeConfig";
 
 type Stored = { pack: PackId; mode: ModePref };
 const DEFAULT: Stored = { pack: "lilac", mode: "system" };
@@ -37,8 +37,6 @@ type Ctx = {
   resolved: "light" | "dark";
   setPack: (p: PackId) => void;
   setMode: (m: ModePref) => void;
-  vibeSeen: boolean | null; // null until we have read localStorage
-  finishVibe: () => void;
 };
 const ThemeCtx = createContext<Ctx | null>(null);
 export const useTheme = () => {
@@ -50,7 +48,6 @@ export const useTheme = () => {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [st, setSt] = useState<Stored>(DEFAULT);
   const [resolved, setResolved] = useState<"light" | "dark">("light");
-  const [vibeSeen, setVibeSeen] = useState<boolean | null>(null);
 
   useEffect(() => {
     const s = read();
@@ -58,11 +55,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setSt(s);
     setResolved(resolve(s.mode));
     apply(s.pack, resolve(s.mode), false);
-    try {
-      setVibeSeen(localStorage.getItem(VIBE_KEY) === "1");
-    } catch {
-      setVibeSeen(true);
-    }
   }, []);
 
   // follow the phone's light/dark setting while "Match my phone" is on
@@ -97,17 +89,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       resolved,
       setPack: (pack) => commit({ ...st, pack }),
       setMode: (mode) => commit({ ...st, mode }),
-      vibeSeen,
-      finishVibe: () => {
-        setVibeSeen(true);
-        try {
-          localStorage.setItem(VIBE_KEY, "1");
-        } catch {
-          /* ignore */
-        }
-      },
     }),
-    [st, resolved, vibeSeen, commit],
+    [st, resolved, commit],
   );
   return <ThemeCtx.Provider value={value}>{children}</ThemeCtx.Provider>;
 }

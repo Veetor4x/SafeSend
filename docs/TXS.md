@@ -182,3 +182,23 @@ Fresh addresses, no keys kept. Veetor `0xa189d92FD7F2C58aC60700f4A3FF26117c1Df15
 | setProfile Temmy = Big bro | [0xbdfd0809…c0b9](https://sepolia.basescan.org/tx/0xbdfd08092339e152a47b374cc30a7357838665c523320c6bacdd1836f739c0b9) |
 
 lREACT: guard went 0.11246 -> 0.07958 (used 0.0329 for the two contact adds; tags cost no lREACT).
+
+
+---
+
+## Round: new URL, ContactProfilesV2 (names), compact UI
+
+- New app URL: https://getsafesend.vercel.app (safesend.vercel.app and safesend-app.vercel.app were taken). The old https://safesend-veetor4x.vercel.app keeps working as an alias.
+- **ContactProfilesV2** `0xf5ea4da7d438a7804e6e9c31213b27383cd6adee` (verified on Basescan): `setProfile(contact, name, avatar, tag)`. Deploy tx [0xbb1fc7961b…](https://sepolia.basescan.org/tx/0xbb1fc7961bebf55a9ae71e6593f31a484f80a6b6b7d3ed3baf534ae909d2ba1b). 7 new tests (99 total).
+- Migrated every v1 profile (photos and tags kept) and set Emma's display name to "Dad" (tag Family):
+
+| Contact | Tx |
+|---|---|
+| Emma -> name "Dad", tag Family | [0x30ce19f5…80a6](https://sepolia.basescan.org/tx/0x30ce19f5036cb60ce68ad0a2b68a9e29de542ca64f88600615254aa099d980a6) |
+| Alyx (Teammate, photo kept) | [0xc5aa0c82…d06d](https://sepolia.basescan.org/tx/0xc5aa0c82ecb7cd031b75c40c62071f8f347df8d7dc14fb447a309ac7c676d06d) |
+| Taiyo (Friend, photo kept) | [0x461a31ca…70e2](https://sepolia.basescan.org/tx/0x461a31caedbd780bb712e8c8e1cdc393a58636493350ea93c27d48278c2f70e2) |
+| Garcia (Employer, photo kept) | [0xfe2cc468…0ca7](https://sepolia.basescan.org/tx/0xfe2cc468d376fe53a02c7718188d0e1b355a166fa56613e736ff968df9b00ca7) |
+| Veetor (Crush) | [0x7893dd07…176e](https://sepolia.basescan.org/tx/0x7893dd07380f6e0807b65a0d787302806d3bfe157a376a05f9f646b75290176e) |
+| Temmy (Big bro, photo kept) | [0x9921ecad…e6be](https://sepolia.basescan.org/tx/0x9921ecad6042af3c3813a4b3f01da9446e1b57158ac7ba3142186094692de6be) |
+
+No lREACT spent. v1 ContactProfiles `0x1497e32b78e183D0343150EFf36e1785a0eAEFb6` is left in place (replaced in the app by V2).

@@ -31,6 +31,7 @@ export type ReasonName = (typeof REASONS)[keyof typeof REASONS];
 export type Contact = { address: Address; label: string; avatarURI: string; verified: boolean };
 export type Flag = { address: Address; reason: ReasonName; txHash: `0x${string}`; flaggedAt: number };
 
-export type Profile = { avatar: string; tag: string; updatedAt: number };
+export type Profile = { name: string; avatar: string; tag: string; updatedAt: number };
+export const SITE = "https://getsafesend.vercel.app";
 export const TAGS = ["Teammate", "Friend", "Employer", "Family", "Crush", "Big bro"] as const;
 export const GITHUB = "https://github.com/Veetor4x/SafeSend";
