@@ -9,6 +9,8 @@ Everything here is a public testnet address. No keys are stored in the repo.
 | Alyx | Teammate | `0x7CCb7eE420Ce9434cc087C5a4CB6EECC4dB0be16` |
 | Taiyo | Friend | `0x5aB5f221b49dbE4819Bab22a41BFFb658297745d` |
 | Garcia | Employer | `0x2D62066FeEa0D87537111b5796341d9C6B32C6AE` |
+| Veetor | Crush | `0xa189d92FD7F2C58aC60700f4A3FF26117c1Df15C` |
+| Temmy | Big bro | `0xe50EAE4F99be8420aD71C4f6C630B1e4315dD2b1` |
 
 ## The fake Taiyo (saved for the demo video, NOT sent yet)
 

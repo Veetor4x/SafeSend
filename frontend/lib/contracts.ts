@@ -32,5 +32,5 @@ export type Contact = { address: Address; label: string; avatarURI: string; veri
 export type Flag = { address: Address; reason: ReasonName; txHash: `0x${string}`; flaggedAt: number };
 
 export type Profile = { avatar: string; tag: string; updatedAt: number };
-export const TAGS = ["Teammate", "Friend", "Employer", "Family"] as const;
+export const TAGS = ["Teammate", "Friend", "Employer", "Family", "Crush", "Big bro"] as const;
 export const GITHUB = "https://github.com/Veetor4x/SafeSend";

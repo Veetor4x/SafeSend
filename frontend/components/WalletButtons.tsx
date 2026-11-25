@@ -59,9 +59,9 @@ export function SwitchChainCard() {
   return (
     <div className="sticker tint-warn space-y-3 p-5 text-center">
       <div className="font-display text-2xl font-extrabold">Wrong network</div>
-      <p className="text-base text-muted">safesend. runs on Base Sepolia, a practice network with fake money.</p>
+      <p className="text-base text-muted">safesend. needs your wallet on a different network. Tap below and approve the switch.</p>
       <button className="btn btn-orange" disabled={isPending} onClick={() => switchChain({ chainId: CHAIN.id })}>
-        {isPending ? "Check your wallet…" : "Switch to Base Sepolia"}
+        {isPending ? "Check your wallet…" : "Switch network"}
       </button>
       {error && <p className="text-sm font-extrabold text-danger">{error.message.split("\n")[0]}</p>}
     </div>

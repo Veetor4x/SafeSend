@@ -93,7 +93,7 @@ export function HomeTab({
     <div className="space-y-6">
       <section className="pop space-y-1" style={{ ["--i" as string]: 1 }}>
         <div className="flex items-center gap-2 text-base font-extrabold text-muted">
-          In your pocket <span className="chip !bg-white !text-xs">testnet</span>
+          In your pocket <span className="chip !bg-white !text-xs">practice money</span>
         </div>
         <div className="font-display text-[3.6rem] font-extrabold leading-none tracking-tight">
           {bal === undefined ? "$…" : <Ticker value={bal} />}

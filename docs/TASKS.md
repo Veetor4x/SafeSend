@@ -90,3 +90,6 @@ Tick items off as you finish them (edit on your branch, merge with a PR).
 - Problem found by the audit: my unlayered `.sticker` background beat the `bg-lime` Tailwind utility (dark text on a dark card in dark mode). Fixed with an explicit `.sticker-lime`.
 - Under the hood rewritten in plain words; optional CSS/SVG "Watch how it works" story added.
 - No lREACT spent in this task.
+
+### Follow-ups
+- Added Veetor (Crush) and Temmy (Big bro); 0.0329 lREACT used. Send note labelled optional; Dollars/ETH choice; chain names only in Under the hood; README What's next (multi-chain, not built).
