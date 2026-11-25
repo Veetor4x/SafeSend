@@ -210,3 +210,9 @@ body { font-size: 15px; line-height: 1.4; }
 .pola.tape-c::before { background: repeating-linear-gradient(45deg, rgba(180,150,255,.85) 0 6px, rgba(255,255,255,.85) 6px 12px); transform: rotate(-2deg); }
 .dock-badge { animation: coin-pop .5s var(--pop-ease) both; }
 .orbit-lime::after { background: #b8f35c; border-color: #22163d; }
+
+@keyframes float-a { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 2deg)); } }
+@keyframes float-b { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(12px); } }
+.float-a { animation: float-a 9s ease-in-out infinite; }
+.float-b { animation: float-b 11s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .float-a, .float-b { animation: none; } }

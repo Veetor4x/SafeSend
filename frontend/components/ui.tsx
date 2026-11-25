@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { sfx } from "@/lib/sound";
 
 export function Photo({ src, name, size = 64, className = "", radius }: { src?: string; name: string; size?: number; className?: string; radius?: number }) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -82,6 +83,9 @@ export function Ticker({ value, decimals = 2, prefix = "$" }: { value: number; d
 
 export function Sheet({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
   useEffect(() => {
+    sfx.pop();
+  }, []);
+  useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
     const prev = document.body.style.overflow;
@@ -128,7 +132,11 @@ export const Pencil = () => (
 );
 
 /** One-shot confetti burst (CSS only). Pieces fly out from the centre and fade. */
+/** One-shot confetti. It only mounts on the "sent" screen, so it also plays the warm success chime. */
 export function Confetti({ pieces = 36 }: { pieces?: number }) {
+  useEffect(() => {
+    sfx.chime();
+  }, []);
   const list = useMemo(
     () =>
       Array.from({ length: pieces }, (_, i) => {
