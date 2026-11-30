@@ -139,7 +139,7 @@ After the flag, `SafeSend.send(lookalike)` reverts with `RecipientFlagged` (show
 
 ## Tests
 
-`cd contracts && forge test` runs **82 tests in 5 suites, all passing**: ContactRegistry (22), SafeSend (17), PoisonGuardReactive (31, with a mocked system contract), smoke contracts (9) and mocks (3). `forge coverage` line coverage: ContactRegistry 100%, SafeSend 100%, PoisonGuardReactive 100% lines (88.9% branches), 80.1% across all files including the smoke contracts. There are no automated frontend tests; the frontend is checked by `npm run lint`, `npm run build` and manual testing.
+`cd contracts && forge test` runs **139 tests in 9 suites, all passing**: ContactRegistry (22), SaveJar (22), PoisonGuardReactive (31, with a mocked system contract), PiggyJarReactive (18), SafeSend (17), ContactProfiles (10), ContactProfilesV2 (7), smoke contracts (9) and mocks (3). `forge coverage` line coverage: ContactRegistry 100%, SafeSend 100%, PoisonGuardReactive 100% (88.9% branches), PiggyJarReactive 97.0%, SaveJar 87.1%, and 80.0% across all files including the smoke contracts. There are no automated frontend tests; the frontend is checked by `npm run lint`, `npm run build` and manual testing.
 
 ## Run it
 
