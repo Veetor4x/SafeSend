@@ -4,8 +4,9 @@
 
 Built for the **Reactive Omni Buildathon** (track: "Set It and Forget It"). Testnet only: Base Sepolia (origin and destination) and Reactive Lasna (the reactive contract).
 
-- Live app: https://getsafesend.vercel.app (the older https://safesend-veetor4x.vercel.app still works; open it in the **Rabby Wallet** in-app browser on a phone, or a desktop wallet extension)
-- Status: working end to end on testnet. The repository is private until submission.
+- **Demo video (under 3 min):** https://youtu.be/Cvh6i7SFiok
+- **Live app:** https://getsafesend.vercel.app (the older https://safesend-veetor4x.vercel.app still works; open it in the **Rabby Wallet** in-app browser on a phone, or a desktop wallet extension)
+- Status: working end to end on testnet. Open source.
 
 ## The problem: address poisoning
 
@@ -72,13 +73,18 @@ SafeSend is an anti-scam address book with two layers:
 | PoisonToken (mock) | Base Sepolia | [`0xf408331A5f1c4D57565b2f262cfC546bF0EE6877`](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877) |
 | ContactProfilesV2 (photo book with names) | Base Sepolia | [`0xf5EA4dA7D438A7804e6e9C31213B27383cd6aDEe`](https://sepolia.basescan.org/address/0xf5EA4dA7D438A7804e6e9C31213B27383cd6aDEe#code) |
 | ContactProfiles v1 (replaced) | Base Sepolia | [`0x1497e32b78e183D0343150EFf36e1785a0eAEFb6`](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code) |
+| SaveJar (Piggy Jar) | Base Sepolia | [`0xeD134f49805bb9d00AAf7Cb66f2f7D0187Ec43d7`](https://sepolia.basescan.org/address/0xeD134f49805bb9d00AAf7Cb66f2f7D0187Ec43d7#code) |
 | PoisonGuardReactive | Reactive Lasna (5318007) | [`0xB627ed34419055DF5Eba71930a4250CcF40ba818`](https://lasna.reactscan.net/address/0xB627ed34419055DF5Eba71930a4250CcF40ba818) |
+| PiggyJarReactive | Reactive Lasna | [`0x897B39c28C169A8Ee61c924856919b2501124ba2`](https://lasna.reactscan.net/address/0x897B39c28C169A8Ee61c924856919b2501124ba2) |
+| PingOrigin (smoke test) | Base Sepolia | [`0xB627ed34419055DF5Eba71930a4250CcF40ba818`](https://sepolia.basescan.org/address/0xB627ed34419055DF5Eba71930a4250CcF40ba818) |
+| PingReceiver (smoke test) | Base Sepolia | [`0x0a57F213FE8bD3e172BbEAEC1217B91513D3a0Ab`](https://sepolia.basescan.org/address/0x0a57F213FE8bD3e172BbEAEC1217B91513D3a0Ab) |
+| PingReactive (smoke test) | Reactive Lasna | [`0x91d4303577665fA729dFFEeF438dCd0C5B387Ed7`](https://lasna.reactscan.net/address/0x91d4303577665fA729dFFEeF438dCd0C5B387Ed7) |
 
-Base Sepolia callback proxy: `0x476F44b11F5C942c58f4c8E3d0300E5710743585`. Lasna system contract: `0x8888888888888888888888888888888888888888`. Addresses and ABIs are also in [`shared/`](shared/).
+Base Sepolia callback proxy: `0x476F44b11F5C942c58f4c8E3d0300E5710743585`. Lasna system contract: `0x8888888888888888888888888888888888888888`. Deployer (burner testnet wallet): `0xd7a193Ae8a09b5BDc7E0888AFa51C20759bd9E68`. Addresses and ABIs are also in [`shared/`](shared/).
 
 ### Verified on Basescan
 
-Source code is verified for all 6 Base Sepolia contracts:
+Source code is verified for these 7 Base Sepolia contracts:
 
 - [ContactRegistry code](https://sepolia.basescan.org/address/0x42D0f96E8FC5e3252D5BEb1Dc475A8955816b6Fc#code)
 - [SafeSend code](https://sepolia.basescan.org/address/0x4515f485E84657fB10A9F5ddeBE63DcFa9AdDf1E#code)
@@ -86,10 +92,19 @@ Source code is verified for all 6 Base Sepolia contracts:
 - [PoisonToken code](https://sepolia.basescan.org/address/0xf408331A5f1c4D57565b2f262cfC546bF0EE6877#code)
 - [ContactProfiles v1 code](https://sepolia.basescan.org/address/0x1497e32b78e183D0343150EFf36e1785a0eAEFb6#code)
 - [ContactProfilesV2 code](https://sepolia.basescan.org/address/0xf5EA4dA7D438A7804e6e9C31213B27383cd6aDEe#code)
+- [SaveJar code](https://sepolia.basescan.org/address/0xeD134f49805bb9d00AAf7Cb66f2f7D0187Ec43d7#code)
 
 ## Proof: full loops on-chain
 
 Each row is a real transaction. Complete logs, costs and latency notes are in [`docs/TXS.md`](docs/TXS.md).
+
+**Smoke loop** (Ping -> reactive -> callback, callback about 2 s after the origin event)
+
+| Step | Chain | Tx |
+|---|---|---|
+| `PingOrigin.ping()` emits `Ping` | Base Sepolia | [`0xb96bd3bf…4cce`](https://sepolia.basescan.org/tx/0xb96bd3bfba5532e8bbc353e4522342a4d25f12fdbf517a9dbe1137a480914cce) |
+| `PingReactive.react()` | Lasna | [`0x0fcacd58…cb35`](https://lasna.reactscan.net/tx/0x0fcacd5841a9c553a07850d16bcbffa49e9fab32372c6da86c9b2f1bbd06cb35) |
+| `PingReceiver.onPing()` callback | Base Sepolia | [`0xdfb34eab…009c`](https://sepolia.basescan.org/tx/0xdfb34eab279cd77dba9b85a2b32b8b5d1d85d7252da30545ccee4ff030c5009c) |
 
 **Loop #1** (`contracts/scripts/poison.ts`): origin -> reactive -> callback
 
@@ -100,6 +115,15 @@ Each row is a real transaction. Complete logs, costs and latency notes are in [`
 | Callback: `flagAddress`, `AddressFlagged` | Base Sepolia | [`0xdd855a8f…6bae`](https://sepolia.basescan.org/tx/0xdd855a8f9e770362c66c3723066818c53400739b0bcf0245d024cdf620e76bae) |
 
 After the flag, `SafeSend.send(lookalike)` reverts with `RecipientFlagged` (shown by `eth_call` simulation) and a send to the real friend succeeds ([`0xce5641ef…6bbc`](https://sepolia.basescan.org/tx/0xce5641ef106e98d66f2379bf828e5f7bb00bf7c1ff1d7bffb76939f1017c6bbc)).
+
+**Piggy Jar loop** (automation #2: a crew payment is auto-saved; Taiyo pays 5 TestUSD, the jar saves 0.5)
+
+| Step | Chain | Tx |
+|---|---|---|
+| `RuleSet` react (subscribes to Transfers) | Lasna | [`0xfaf33345…d6edf`](https://lasna.reactscan.net/tx/0xfaf33345b863030c9af075dc08ad2c282fd0e3ca87d3406895e7bc6163cd6edf) |
+| Taiyo pays 5 TestUSD | Base Sepolia | [`0x23fdaedc…c5c9`](https://sepolia.basescan.org/tx/0x23fdaedcf20de6320d150c3b445a11fbebb5b343f3357121a88159ca0442c5c9) |
+| PiggyJarReactive reacts | Lasna | [`0xf658d54b…adef`](https://lasna.reactscan.net/tx/0xf658d54bd9040bfeb6e6d090ee3a333e23f6432ebb1e4326ab22269b9561adef) |
+| `autoSave` callback (`Saved`) | Base Sepolia | [`0x98d69bd8…9f28`](https://sepolia.basescan.org/tx/0x98d69bd81485eef9e4e390a9129cf716e4ab8d0a7835e9fdc64ea40752229f28) |
 
 **Rehearsal** (live, with the app open on a phone)
 
