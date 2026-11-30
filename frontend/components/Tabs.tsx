@@ -215,7 +215,7 @@ export function HomeTab({
 }
 
 export function PeopleTab({ onAdd, onEdit, onPick }: { onAdd: () => void; onEdit: (p: Person) => void; onPick: (p: Person) => void }) {
-  const { people } = useData();
+  const { people, contactsLoading } = useData();
   const [q, setQ] = useState("");
   const list = useMemo(() => people.filter((p) => `${p.name} ${p.tag}`.toLowerCase().includes(q.trim().toLowerCase())), [people, q]);
   return (
@@ -225,7 +225,17 @@ export function PeopleTab({ onAdd, onEdit, onPick }: { onAdd: () => void; onEdit
         <button className="btn btn-orange btn-sm" onClick={onAdd}>+ Add</button>
       </div>
       <input className="field" placeholder="Search people" value={q} aria-label="Search people" onChange={(e) => setQ(e.target.value)} />
-      {list.length === 0 ? (
+      {contactsLoading && people.length === 0 ? (
+        <div className="grid grid-cols-3 justify-items-center gap-x-2 gap-y-8 pt-4" aria-busy="true" aria-label="Loading people">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="pola animate-pulse" style={{ transform: `rotate(${[-5, 3, -2][i % 3]}deg)` }}>
+              <div className="mx-auto h-[84px] w-[84px] rounded-[10px]" style={{ background: "#22163d1f" }} />
+              <div className="mx-auto mt-2 h-3.5 w-14 rounded-full" style={{ background: "#22163d26" }} />
+              <div className="mx-auto mt-2 h-[18px] w-16 rounded-full" style={{ background: "#22163d14" }} />
+            </div>
+          ))}
+        </div>
+      ) : list.length === 0 ? (
         <div className="sticker-flat p-5 text-center text-muted">{people.length === 0 ? "No favourites yet." : "Nobody matches that."}</div>
       ) : (
         <div className="grid grid-cols-3 justify-items-center gap-x-2 gap-y-8 pt-4">

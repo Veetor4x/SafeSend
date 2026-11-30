@@ -126,7 +126,7 @@ export function Shell({ owner }: { owner: Address }) {
   return (
     <DataProvider owner={owner}>
       <Backdrop />
-      <main className="relative z-[1] mx-auto w-full max-w-[440px] px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
+      <main className="relative z-[1] mx-auto w-full max-w-[440px] px-4 pb-[calc(98px+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
         <header className="mb-4 flex items-center justify-between">
           <Wordmark />
           <div className="flex items-center gap-2.5">
