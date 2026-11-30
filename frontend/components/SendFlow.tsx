@@ -38,7 +38,9 @@ export function SendFlow({
   const [step, setStep] = useState<Step>(start ? "amount" : "who");
   const [dir, setDir] = useState<"r" | "l">("r");
   const [person, setPerson] = useState<Person | undefined>(start);
-  const [asset, setAsset] = useState<Asset>("TUSD");
+  const [asset, setAsset] = useState<Asset>("TUSD"); // Dollars first; ETH is the second chip
+  const [ethFee, setEthFee] = useState<bigint>();
+  const [kept, setKept] = useState(false);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [subs, setSubs] = useState<Sub[]>([]);
@@ -66,11 +68,12 @@ export function SendFlow({
   const chips = asset === "ETH" ? ["0.001", "0.005", "0.01"] : ["1", "5", "10"];
   const maxStr = (() => {
     if (asset === "TUSD") return trimNum(formatUnits(bal, TUSD_DECIMALS));
-    const keep = 50_000_000_000_000n; // leave a little ETH for the network fee
+    const keep = ethFee !== undefined ? ethFee * 2n : 50_000_000_000_000n; // keep back about twice the estimated fee
     return trimNum(formatUnits(bal > keep ? bal - keep : 0n, 18));
   })();
 
   function press(k: string) {
+    setKept(false);
     setAmount((a) => {
       if (k === "⌫") return a.slice(0, -1);
       if (k === ".") return a.includes(".") ? a : (a || "0") + ".";
@@ -83,6 +86,25 @@ export function SendFlow({
 
   // ----- real fee estimate (gas x current gas price), shown on the review step -----
   const client = usePublicClient({ chainId: CHAIN.id });
+  // real fee estimate for an ETH send, so "Max" can keep back about twice that
+  useEffect(() => {
+    if (asset !== "ETH" || !client || !person) return;
+    let stop = false;
+    (async () => {
+      try {
+        const [gas, price] = await Promise.all([
+          client.estimateContractGas({ address: SAFESEND, abi: safeSendAbiT, functionName: "sendNative", args: [person.address], value: 1n, account: owner }),
+          client.getGasPrice(),
+        ]);
+        if (!stop) setEthFee(gas * price);
+      } catch {
+        /* fall back to the fixed reserve */
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [asset, client, person, owner]);
   const [fee, setFee] = useState<{ eth: number; usd?: number } | "none" | null>(null);
   const needApproveNow = asset === "TUSD" && parsed !== null && ((allowance as bigint | undefined) ?? 0n) < parsed;
   useEffect(() => {
@@ -248,20 +270,21 @@ export function SendFlow({
               <div className="min-w-0 flex-1"><div className="truncate font-display text-xl font-extrabold">To {person.name}</div><TagChip tag={person.tag} /></div>
               <div className="flex gap-1">
                 {(["TUSD", "ETH"] as const).map((x) => (
-                  <button key={x} className="chip chip-btn" aria-pressed={asset === x} onClick={() => { setAsset(x); setAmount(""); }}>{x === "TUSD" ? "Dollars" : "ETH"}</button>
+                  <button key={x} className="chip chip-btn" aria-pressed={asset === x} onClick={() => { setAsset(x); setAmount(""); setKept(false); }}>{x === "TUSD" ? "Dollars" : "ETH"}</button>
                 ))}
               </div>
             </div>
             <div className="text-center">
               <div className="font-display text-[3.4rem] font-extrabold leading-none tracking-tight" aria-live="polite">{shown}</div>
               <div className="mt-1.5 text-sm text-muted">You have {haveText}</div>
+              {kept && asset === "ETH" && amount === maxStr && <div className="text-xs font-extrabold text-muted">Keeping a little for fees</div>}
               {tooMuch && <div className="text-sm font-extrabold text-danger">That&apos;s more than you have.</div>}
             </div>
             <div className="flex justify-center gap-2">
               {chips.map((c) => (
                 <button key={c} className="chip chip-btn !px-3 whitespace-nowrap" disabled={Number(c) * 10 ** dec > Number(bal)} onClick={() => setAmount(c)}>{asset === "ETH" ? `${c} ETH` : `$${c}`}</button>
               ))}
-              <button className="chip chip-btn" disabled={bal === 0n} onClick={() => setAmount(maxStr)}>Max</button>
+              <button className="chip chip-btn" disabled={bal === 0n} onClick={() => { setAmount(maxStr); setKept(asset === "ETH"); }}>Max</button>
             </div>
             <div className="grid grid-cols-3 gap-3" role="group" aria-label="Keypad">
               {KEYS.map((k) => (
