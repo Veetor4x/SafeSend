@@ -27,6 +27,11 @@ function plainError(m: string): string {
   return m;
 }
 const trimNum = (s: string) => (s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s);
+/** Rounds a decimal string DOWN to `places` digits, so "Max" never goes above the balance. */
+const floorTo = (s: string, places: number) => {
+  const [i, d = ""] = s.split(".");
+  return trimNum(d.length > places ? `${i}.${d.slice(0, places)}` : s);
+};
 
 export function SendFlow({
   start, onClose, onAdd, onProof, onReceipt,
@@ -67,9 +72,9 @@ export function SendFlow({
   const shown = asset === "ETH" ? `${amount || "0"} ETH` : `$${amount || "0"}`;
   const chips = asset === "ETH" ? ["0.001", "0.005", "0.01"] : ["1", "5", "10"];
   const maxStr = (() => {
-    if (asset === "TUSD") return trimNum(formatUnits(bal, TUSD_DECIMALS));
+    if (asset === "TUSD") return floorTo(formatUnits(bal, TUSD_DECIMALS), 2);
     const keep = ethFee !== undefined ? ethFee * 2n : 50_000_000_000_000n; // keep back about twice the estimated fee
-    return trimNum(formatUnits(bal > keep ? bal - keep : 0n, 18));
+    return floorTo(formatUnits(bal > keep ? bal - keep : 0n, 18), 6);
   })();
 
   function press(k: string) {
@@ -275,7 +280,7 @@ export function SendFlow({
               </div>
             </div>
             <div className="text-center">
-              <div className="font-display text-[3.4rem] font-extrabold leading-none tracking-tight" aria-live="polite">{shown}</div>
+              <div className="font-display text-[3.4rem] font-extrabold leading-none tracking-tight" style={{ fontSize: shown.length > 13 ? 30 : shown.length > 10 ? 38 : undefined }} aria-live="polite">{shown}</div>
               <div className="mt-1.5 text-sm text-muted">You have {haveText}</div>
               {kept && asset === "ETH" && amount === maxStr && <div className="text-xs font-extrabold text-muted">Keeping a little for fees</div>}
               {tooMuch && <div className="text-sm font-extrabold text-danger">That&apos;s more than you have.</div>}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { sfx } from "@/lib/sound";
+import { sfx, soundPrefs, useSoundPrefs } from "@/lib/sound";
 
 export function Photo({ src, name, size = 64, className = "", radius }: { src?: string; name: string; size?: number; className?: string; radius?: number }) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -16,7 +16,7 @@ export function Photo({ src, name, size = 64, className = "", radius }: { src?: 
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={name} className="h-full w-full object-cover" onError={() => setFailed(src ?? null)} />
       ) : (
-        (name.trim()[0] ?? "?").toUpperCase()
+        ([...name.trim()][0] ?? "?").toUpperCase()
       )}
     </div>
   );
@@ -42,11 +42,44 @@ export function ShieldBadge({ size = 52 }: { size?: number }) {
   );
 }
 
-export function Wordmark() {
+export function Wordmark({ size = 28 }: { size?: number }) {
   return (
-    <span className="font-display text-[28px] font-extrabold leading-none tracking-tight">
+    <span className="font-display font-extrabold leading-none tracking-tight" style={{ fontSize: size }}>
       safesend<span className="text-acct">.</span>
     </span>
+  );
+}
+
+/** Mute / unmute all sounds. */
+export function SpeakerButton({ size = 36 }: { size?: number }) {
+  const { muted } = useSoundPrefs();
+  return (
+    <button
+      onClick={() => soundPrefs.set({ muted: !muted })} aria-label={muted ? "Unmute sounds" : "Mute all sounds"} aria-pressed={muted}
+      className="flex items-center justify-center rounded-full border-[3px] border-ink bg-card transition-transform active:scale-95"
+      style={{ width: size, height: size }}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M4 9v6h4l5 4V5L8 9z" />
+        {muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
+      </svg>
+    </button>
+  );
+}
+
+/** Opens "Look and settings" (themes, light/dark, wallet). */
+export function ThemeButton({ onClick, size = 36 }: { onClick: () => void; size?: number }) {
+  return (
+    <button
+      onClick={onClick} aria-label="Look and settings"
+      className="flex items-center justify-center rounded-full border-[3px] border-ink bg-card transition-transform active:scale-95"
+      style={{ width: size, height: size }}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1.1-1.5-1.1-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4-4-8-9-8z" />
+        <circle cx="7.5" cy="11" r="1" fill="currentColor" /><circle cx="10" cy="7" r="1" fill="currentColor" /><circle cx="15" cy="7" r="1" fill="currentColor" />
+      </svg>
+    </button>
   );
 }
 

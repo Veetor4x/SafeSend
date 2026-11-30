@@ -14,14 +14,14 @@ const ROT = [-5, 3, -2];
 const TAPE = ["", "tape-b", "tape-c"];
 
 /** Polaroid from the approved mockup: white card, soft shadow, washi tape, photo 84px, name + pastel tag. */
-export function Pola({ p, i, onSend, onEdit }: { p: Person; i: number; onSend: (p: Person) => void; onEdit?: (p: Person) => void }) {
+export function Pola({ p, i, onSend, onEdit, big }: { p: Person; i: number; onSend: (p: Person) => void; onEdit?: (p: Person) => void; big?: boolean }) {
   return (
     <div className="pop relative" style={{ ["--i" as string]: i + 3 }}>
       <div className="bob" style={{ ["--rot" as string]: `${ROT[i % 3]}deg`, ["--i" as string]: i }}>
-        <div className={`pola ${TAPE[i % 3]}`}>
+        <div className={`pola ${TAPE[i % 3]}${big ? " pola-lg" : ""}`}>
           <button onClick={() => onSend(p)} aria-label={`Send to ${p.name}`} className="block w-full text-center transition-transform active:scale-95">
-            <Photo src={p.photo} name={p.name} size={84} radius={10} className="mx-auto !border-0" />
-            <div className="mt-1.5 truncate font-display text-[15px] font-extrabold leading-tight" style={{ color: "#22163d" }}>{p.name}</div>
+            <Photo src={p.photo} name={p.name} size={big ? 120 : 84} radius={10} className={big ? "mx-auto !h-auto !w-full aspect-square !border-0" : "mx-auto !border-0"} />
+            <div className={`mt-1.5 truncate font-display font-extrabold leading-tight ${big ? "text-[17px]" : "text-[15px]"}`} style={{ color: "#22163d" }}>{p.name}</div>
             <div className="mt-1 min-h-[18px]">
               {p.tag && <span className="inline-block rounded-full px-2 py-[2px] text-[11px] font-extrabold" style={{ background: TAG_BG[p.tag] ?? "#ffd0a8", color: "#22163d" }}>{p.tag}</span>}
             </div>
@@ -41,7 +41,7 @@ export function Pola({ p, i, onSend, onEdit }: { p: Person; i: number; onSend: (
 }
 
 /** "12 min ago", "2 h ago", "Yesterday 4:10 PM", or a short date. */
-function whenText(ts: number): string {
+export function whenText(ts: number): string {
   const now = Date.now();
   const d = new Date(ts * 1000);
   const diff = Math.max(0, now - d.getTime());
@@ -55,7 +55,7 @@ function whenText(ts: number): string {
   return `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${clock}`;
 }
 
-function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void }) {
+export function ScamAlert({ flag, onProof }: { flag: Flag; onProof: (a: string) => void }) {
   const { twinOf } = useData();
   const twin = twinOf(flag.address);
   return (
@@ -238,7 +238,7 @@ export function PeopleTab({ onAdd, onEdit, onPick }: { onAdd: () => void; onEdit
       ) : list.length === 0 ? (
         <div className="sticker-flat p-5 text-center text-muted">{people.length === 0 ? "No favourites yet." : "Nobody matches that."}</div>
       ) : (
-        <div className="grid grid-cols-3 justify-items-center gap-x-2 gap-y-8 pt-4">
+        <div className="grid grid-cols-3 justify-items-center gap-x-2 gap-y-8 pt-4 lg:grid-cols-4">
           {list.map((p, i) => <Pola key={p.address} p={p} i={i} onSend={onPick} onEdit={onEdit} />)}
         </div>
       )}
