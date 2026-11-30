@@ -53,7 +53,8 @@ function ensure(): AudioContext | null {
     musicBus.gain.value = 0;
     musicBus.connect(master);
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  // Desktop browsers keep the context suspended until a real click or key press: resume on every gesture
+  if (ctx.state !== "running") void ctx.resume().catch(() => {});
   return ctx;
 }
 
@@ -221,8 +222,10 @@ export const soundPrefs = {
   /** First tap anywhere unlocks audio (browsers need a gesture). */
   unlock() {
     load();
-    ensure();
+    const c = ensure();
     if (prefs.music && !prefs.muted && !playing) startMusic();
+    // if the first resume was refused, the next gesture retries (see the listeners in Shell)
+    return c?.state === "running";
   },
 };
 

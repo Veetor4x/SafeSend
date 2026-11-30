@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { sfx, soundPrefs, useSoundPrefs } from "@/lib/sound";
+import { sfx, soundPrefs } from "@/lib/sound";
+import { useDesktop } from "@/lib/useDesktop";
 import { useData } from "@/hooks/useData";
 import type { Address } from "viem";
 import { DataProvider, type Person } from "@/hooks/useData";
@@ -12,17 +13,10 @@ import { ReceiveSheet } from "./ReceiveSheet";
 import { ProfileSheet, type ProfileMode } from "./ProfileSheet";
 import { ThemeSheet } from "./ThemeSheet";
 import { JarPage } from "./Jar";
-import { ShieldBadge, Wordmark } from "./ui";
+import { DesktopHome, DesktopSidebar } from "./Desktop";
+import { ICONS, type Tab } from "./navIcons";
+import { ShieldBadge, SpeakerButton, ThemeButton, Wordmark } from "./ui";
 
-type Tab = "home" | "people" | "jar" | "shield" | "hood";
-
-const ICONS: Record<Tab, React.ReactNode> = {
-  home: <path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" />,
-  people: (<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6" /><circle cx="17.5" cy="9" r="2.8" /><path d="M17 14c3 0 5 1.6 5 5" /></>),
-  jar: (<><path d="M8 3h8v3H8z" /><path d="M7 6h10a1 1 0 011 1v11a3 3 0 01-3 3H9a3 3 0 01-3-3V7a1 1 0 011-1z" /><path d="M9 13h6" /></>),
-  shield: (<><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
-  hood: <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />,
-};
 const LABEL: Record<Tab, string> = { home: "Home", people: "People", jar: "Jar", shield: "Shield", hood: "Under the hood" };
 
 function Dock({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
@@ -53,12 +47,13 @@ function Dock({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 }
 
 /** Big soft sticker shapes that fill the empty sides on tablets and desktops. */
-function Backdrop() {
+function Backdrop({ soft }: { soft?: boolean }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden md:block">
       <div className="float-a absolute -left-24 top-10 h-[420px] w-[420px] rounded-full opacity-60 blur-3xl" style={{ background: "var(--accent)" }} />
       <div className="float-b absolute -right-20 bottom-0 h-[460px] w-[460px] rounded-full opacity-50 blur-3xl" style={{ background: "var(--second)" }} />
       <div className="float-b absolute left-1/3 -top-32 h-[340px] w-[340px] rounded-full opacity-40 blur-3xl" style={{ background: "#b4a0ff" }} />
+      {!soft && (<>
       <div className="float-a absolute left-[7%] top-[52%] w-[170px] rotate-[-9deg] rounded-[18px] bg-white p-3 pb-5 shadow-[0_16px_36px_rgba(34,22,61,.25)]">
         <div className="h-[140px] rounded-[10px]" style={{ background: "linear-gradient(135deg,#ffd84a,#ff8a3d)" }} />
         <div className="mx-auto mt-3 h-3 w-16 rounded-full bg-[#22163d]/20" />
@@ -71,22 +66,8 @@ function Backdrop() {
       <svg className="float-b absolute right-[16%] top-[58%] h-24 w-24 rotate-[-14deg]" viewBox="0 0 24 24">
         <path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z" fill="#ffd84a" stroke="#22163d" strokeWidth="1.2" strokeLinejoin="round" />
       </svg>
+      </>)}
     </div>
-  );
-}
-
-function SpeakerButton() {
-  const { muted } = useSoundPrefs();
-  return (
-    <button
-      onClick={() => soundPrefs.set({ muted: !muted })} aria-label={muted ? "Unmute sounds" : "Mute all sounds"} aria-pressed={muted}
-      className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-ink bg-card transition-transform active:scale-95"
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M4 9v6h4l5 4V5L8 9z" />
-        {muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
-      </svg>
-    </button>
   );
 }
 
@@ -98,9 +79,17 @@ export function Shell({ owner }: { owner: Address }) {
       const t = e.target as Element | null;
       if (t?.closest("button, a, [role='button'], [role='radio']")) sfx.tick();
     };
+    const gesture = () => { soundPrefs.unlock(); };
     window.addEventListener("pointerdown", down, true);
-    return () => window.removeEventListener("pointerdown", down, true);
+    window.addEventListener("click", gesture, true);
+    window.addEventListener("keydown", gesture, true);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("click", gesture, true);
+      window.removeEventListener("keydown", gesture, true);
+    };
   }, []);
+  const desktop = useDesktop();
   const [tab, setTab] = useState<Tab>("home");
   const [flow, setFlow] = useState<{ start?: Person }>();
   const [receive, setReceive] = useState(false);
@@ -125,21 +114,34 @@ export function Shell({ owner }: { owner: Address }) {
 
   return (
     <DataProvider owner={owner}>
+      {desktop ? (
+        <>
+          <Backdrop soft />
+          <div className="relative z-[1] flex h-dvh w-full overflow-hidden">
+            <DesktopSidebar tab={tab} go={go} owner={owner} onTheme={() => setThemes(true)} />
+            <div key={tab} className="tab-in h-full min-w-0 flex-1 overflow-y-auto">
+              {tab === "home" ? (
+                <DesktopHome onSend={() => setFlow({})} onReceive={() => setReceive(true)} onPick={(p) => setFlow({ start: p })} onProof={openProof} go={go} />
+              ) : (
+                <div className="mx-auto w-full max-w-[760px] px-9 py-8">
+                  {tab === "people" && <PeopleTab onAdd={() => setProfile({ kind: "add" })} onEdit={edit} onPick={(p) => setFlow({ start: p })} />}
+                  {tab === "jar" && <JarPage />}
+                  {tab === "shield" && <ShieldTab onProof={openProof} />}
+                  {tab === "hood" && <HoodTab proofFor={proofFor} receipt={receipt} onClear={() => { setProofFor(undefined); setReceipt(undefined); }} />}
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      ) : (
+      <>
       <Backdrop />
       <main className="relative z-[1] mx-auto w-full max-w-[440px] px-4 pb-[calc(98px+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
         <header className="mb-4 flex items-center justify-between">
           <Wordmark />
           <div className="flex items-center gap-2.5">
             <SpeakerButton />
-            <button
-              onClick={() => setThemes(true)} aria-label="Look and settings"
-              className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-ink bg-card transition-transform active:scale-95"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1.1-1.5-1.1-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4-4-8-9-8z" />
-                <circle cx="7.5" cy="11" r="1" fill="currentColor" /><circle cx="10" cy="7" r="1" fill="currentColor" /><circle cx="15" cy="7" r="1" fill="currentColor" />
-              </svg>
-            </button>
+            <ThemeButton onClick={() => setThemes(true)} />
             <ShieldBadge size={48} />
           </div>
         </header>
@@ -157,6 +159,8 @@ export function Shell({ owner }: { owner: Address }) {
         </div>
       </main>
       <Dock tab={tab} setTab={go} />
+      </>
+      )}
 
       {flow && (
         <SendFlow
